@@ -2,218 +2,230 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>収支の新規登録</title>
+	<title th:text="${incomeExpenseForm.id == null ? '収支の新規登録' : '収支の編集'}">
+		収支の新規登録
+	</title>
 
-    <link rel="stylesheet" th:href="@{/css/app.css}">
+	<link rel="stylesheet" th:href="@{/css/app.css}">
 
-    <style>
-        .finance-card {
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 35px;
-        }
+	<style>
+		.finance-card {
+			max-width: 850px;
+			margin: 40px auto;
+			padding: 35px;
+		}
 
-        .finance-card h2 {
-            margin-bottom: 30px;
-        }
+		.finance-card h2 {
+			margin-bottom: 30px;
+		}
 
-        #incomeExpenseForm {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
-        }
+		#incomeExpenseForm {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 24px;
+		}
 
-        #incomeExpenseForm .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            min-width: 0;
-        }
+		#incomeExpenseForm .form-group {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			min-width: 0;
+		}
 
-        #incomeExpenseForm label {
-            font-weight: 600;
-            font-size: 14px;
-        }
+		#incomeExpenseForm label {
+			font-weight: 600;
+			font-size: 14px;
+		}
 
-        #incomeExpenseForm input,
-        #incomeExpenseForm select,
-        #incomeExpenseForm textarea {
-            width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-            padding: 12px;
-            border: 1px solid #d7deeb;
-            border-radius: 10px;
-            background: white;
-            font-size: 15px;
-        }
+		#incomeExpenseForm input,
+		#incomeExpenseForm select,
+		#incomeExpenseForm textarea {
+			width: 100%;
+			min-width: 0;
+			box-sizing: border-box;
+			padding: 12px;
+			border: 1px solid #d7deeb;
+			border-radius: 10px;
+			background: white;
+			font-size: 15px;
+		}
 
-        #incomeExpenseForm input:focus,
-        #incomeExpenseForm select:focus,
-        #incomeExpenseForm textarea:focus {
-            outline: none;
-            border-color: #4169e1;
-            box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
-        }
+		#incomeExpenseForm input:focus,
+		#incomeExpenseForm select:focus,
+		#incomeExpenseForm textarea:focus {
+			outline: none;
+			border-color: #4169e1;
+			box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
+		}
 
-        #incomeExpenseForm textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
+		#incomeExpenseForm textarea {
+			min-height: 120px;
+			resize: vertical;
+		}
 
-        #incomeExpenseForm .full-width {
-            grid-column: 1 / -1;
-        }
+		#incomeExpenseForm .full-width {
+			grid-column: 1 / -1;
+		}
 
-        #incomeExpenseForm .form-actions {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            margin-top: 10px;
-        }
+		#incomeExpenseForm .form-actions {
+			grid-column: 1 / -1;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: 15px;
+			margin-top: 10px;
+		}
 
-        #incomeExpenseForm .form-actions button {
-            background: #4169e1;
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+		#incomeExpenseForm .form-actions button {
+			background: #4169e1;
+			color: white;
+			border: none;
+			padding: 14px 28px;
+			border-radius: 10px;
+			font-weight: bold;
+			cursor: pointer;
+		}
 
-        #incomeExpenseForm .form-actions button:hover {
-            background: #3155c6;
-        }
+		#incomeExpenseForm .form-actions button:hover {
+			background: #3155c6;
+		}
 
-        #incomeExpenseForm .form-actions a {
-            padding: 14px 28px;
-            border-radius: 10px;
-            text-decoration: none;
-        }
+		#incomeExpenseForm .form-actions a {
+			padding: 14px 28px;
+			border-radius: 10px;
+			text-decoration: none;
+		}
 
-        @media (max-width: 650px) {
-            .finance-card {
-                margin: 20px auto;
-                padding: 22px;
-            }
+		/* 入力エラーメッセージ */
+		.error-message {
+			color: #dc2626;
+			font-size: 13px;
+		}
 
-            #incomeExpenseForm {
-                grid-template-columns: 1fr;
-            }
+		@media (max-width: 650px) {
+			.finance-card {
+				margin: 20px auto;
+				padding: 22px;
+			}
 
-            #incomeExpenseForm .form-actions {
-                flex-wrap: wrap;
-            }
-        }
-    </style>
+			#incomeExpenseForm {
+				grid-template-columns: 1fr;
+			}
+
+			#incomeExpenseForm .form-actions {
+				flex-wrap: wrap;
+			}
+		}
+	</style>
 </head>
 
 <body>
 
-<header>
-    <h1>収支の新規登録</h1>
+	<header>
+		<h1 th:text="${incomeExpenseForm.id == null ? '収支の新規登録' : '収支の編集'}">
+			収支の新規登録
+		</h1>
 
-    <nav>
-        <a th:href="@{/main}">ホーム</a>
-        <a th:href="@{/schedule/new}">予定を登録</a>
-        <a th:href="@{/income-expense/new}">収支を登録</a>
-        <a th:href="@{/records}">編集・削除</a>
-    </nav>
-</header>
+		<nav>
+			<a th:href="@{/main}">ホーム</a>
+			<a th:href="@{/schedule/new}">予定を登録</a>
+			<a th:href="@{/income-expense/new}">収支を登録</a>
+			<a th:href="@{/records}">編集・削除</a>
+		</nav>
+	</header>
 
-<main>
+	<main>
 
-    <section class="card finance-card">
+		<section class="card finance-card">
 
-        <h2>収入・支出を入力してください</h2>
+			<h2 th:text="${incomeExpenseForm.id == null ? '収入・支出を入力してください' : '収入・支出を変更してください'}">
+				収入・支出を入力してください
+			</h2>
 
-        <form id="incomeExpenseForm"
-              th:action="@{/income-expense/save}"
-              th:object="${incomeExpenseForm}"
-              method="post">
+			<form id="incomeExpenseForm" th:action="@{/income-expense/save}" th:object="${incomeExpenseForm}"
+				method="post">
 
-            <div class="form-group">
-                <label for="type">
-                    区分 <span class="required">必須</span>
-                </label>
+				<!-- 編集時に収支IDを送信する -->
+				<input type="hidden" th:field="*{id}">
 
-                <select id="type" th:field="*{type}" required>
-                    <option value="">選択してください</option>
-                    <option value="income">収入</option>
-                    <option value="expense">支出</option>
-                </select>
-            </div>
+				<div class="form-group">
+					<label for="type">
+						区分 <span class="required">必須</span>
+					</label>
 
-            <div class="form-group">
-                <label for="amount">
-                    金額（円） <span class="required">必須</span>
-                </label>
+					<select id="type" th:field="*{type}" required>
+						<option value="">選択してください</option>
+						<option value="INCOME">収入</option>
+						<option value="EXPENSE">支出</option>
+					</select>
 
-                <input id="amount"
-                       type="number"
-                       th:field="*{amount}"
-                       min="1"
-                       step="1"
-                       placeholder="例：5000"
-                       required>
-            </div>
+					<span class="error-message" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
+				</div>
 
-            <div class="form-group">
-                <label for="date">
-                    日付 <span class="required">必須</span>
-                </label>
+				<div class="form-group">
+					<label for="amount">
+						金額（円） <span class="required">必須</span>
+					</label>
 
-                <input id="date"
-                       type="date"
-                       th:field="*{date}"
-                       required>
-            </div>
+					<input id="amount" type="number" th:field="*{amount}" min="1" step="1" placeholder="例：5000"
+						required>
 
-            <div class="form-group">
-                <label for="category">
-                    項目 <span class="required">必須</span>
-                </label>
+					<span class="error-message" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></span>
+				</div>
 
-                <select id="category" th:field="*{category}" required>
-                    <option value="">選択してください</option>
-                    <option value="アルバイト代">アルバイト代</option>
-                    <option value="食費">食費</option>
-                    <option value="交通費">交通費</option>
-                    <option value="学用品">学用品</option>
-                    <option value="娯楽費">娯楽費</option>
-                    <option value="その他">その他</option>
-                </select>
-            </div>
+				<div class="form-group">
+					<label for="date">
+						日付 <span class="required">必須</span>
+					</label>
 
-            <div class="form-group full-width">
-                <label for="memo">メモ</label>
+					<input id="date" type="date" th:field="*{date}" required>
 
-                <textarea id="memo"
-                          th:field="*{memo}"
-                          maxlength="500"
-                          placeholder="例：飲食店での昼食代"></textarea>
-            </div>
+					<span class="error-message" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></span>
+				</div>
 
-            <div class="form-actions">
-                <button type="submit">収支を登録する</button>
+				<div class="form-group">
+					<label for="category">
+						項目 <span class="required">必須</span>
+					</label>
 
-                <a class="button button-secondary"
-                   th:href="@{/main}">戻る</a>
-            </div>
+					<select id="category" th:field="*{category}" required>
+						<option value="">選択してください</option>
+						<option value="アルバイト代">アルバイト代</option>
+						<option value="食費">食費</option>
+						<option value="交通費">交通費</option>
+						<option value="学用品">学用品</option>
+						<option value="娯楽費">娯楽費</option>
+						<option value="その他">その他</option>
+					</select>
 
-        </form>
+					<span class="error-message" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+				</div>
 
-    </section>
+				<div class="form-group full-width">
+					<label for="memo">メモ</label>
 
-</main>
+					<textarea id="memo" th:field="*{memo}" maxlength="500" placeholder="例：飲食店での昼食代"></textarea>
+				</div>
 
-<script th:src="@{/js/income-expense-form.js}"></script>
+				<div class="form-actions">
+					<button type="submit" th:text="${incomeExpenseForm.id == null ? '収支を登録する' : '変更を保存する'}">
+						収支を登録する
+					</button>
+
+					<a class="button button-secondary" th:href="@{/main}">戻る</a>
+				</div>
+
+			</form>
+
+		</section>
+
+	</main>
+
+	<script th:src="@{/js/income-expense-form.js}"></script>
 
 </body>
+
 </html>

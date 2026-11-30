@@ -1,6 +1,8 @@
 
 package com.example.calendar.controller;
 
+import java.util.Objects;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -49,8 +51,11 @@ public class RegisterController {
 		}
 
 		// パスワードと確認用パスワードが一致するか確認
-		if (!form.getPassword().equals(form.getPasswordConfirm())) {
-			model.addAttribute("passwordError", "パスワードが一致しません");
+		if (!Objects.equals(form.getPassword(), form.getPasswordConfirm())) {
+			result.rejectValue(
+					"passwordConfirm",
+					"passwordMismatch",
+					"パスワードが一致しません");
 			return "signup";
 		}
 
@@ -62,6 +67,7 @@ public class RegisterController {
 			model.addAttribute("emailError", "このメールアドレスはすでに登録されています");
 			return "signup";
 		}
+
 		// 登録したユーザーIDをセッションに保存する
 		session.setAttribute("initialSettingsUserId", user.getId());
 
@@ -96,7 +102,7 @@ public class RegisterController {
 			HttpSession session) {
 
 		// ユーザー登録が完了しているか確認する
-		Long userId = (Long) session.getAttribute("initialSettingsUserId");
+		String userId = (String) session.getAttribute("initialSettingsUserId");
 
 		if (userId == null) {
 			return "redirect:/signup";
@@ -115,6 +121,7 @@ public class RegisterController {
 		// ユーザー情報が取得できない場合
 		if (user == null || !user.getId().equals(userId)) {
 			session.removeAttribute("initialSettingsUserId");
+			session.removeAttribute("initialSettingsEmail");
 			return "redirect:/signup";
 		}
 

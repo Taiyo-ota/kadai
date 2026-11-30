@@ -14,7 +14,7 @@
 
 		<div>
 			<label for="email">メールアドレス</label>
-			<input type="email" id="email" th:field="*{email}" required>
+			<input type="email" id="email" th:field="*{email}" maxlength="255" required>
 			<p th:errors="*{email}"></p>
 			<p th:if="${emailError}" th:text="${emailError}"></p>
 		</div>
@@ -35,13 +35,13 @@
 			<label for="passwordConfirm">パスワード（確認用）</label>
 			<input type="password" id="passwordConfirm" th:field="*{passwordConfirm}" required>
 			<p th:errors="*{passwordConfirm}"></p>
-			<p th:if="${passwordError}" th:text="${passwordError}"></p>
 		</div>
 
 		<button type="submit" id="signupButton">アカウント作成</button>
 	</form>
 
-	<p>すでにアカウントをお持ちの方は
+	<p>
+		すでにアカウントをお持ちの方は
 		<a th:href="@{/login}">ログイン</a>
 	</p>
 </body>

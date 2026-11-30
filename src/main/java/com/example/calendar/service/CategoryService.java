@@ -53,7 +53,7 @@ public class CategoryService {
 	}
 
 	// ユーザーIDからカテゴリー一覧を取得する
-	public List<Category> findByUserId(Long userId) {
-		return categoryRepository.findByUserId(userId);
+	public List<Category> findByUserId(String userId) {
+		return categoryRepository.findByUser_Id(userId);
 	}
 }

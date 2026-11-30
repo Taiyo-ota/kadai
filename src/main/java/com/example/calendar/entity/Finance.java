@@ -1,4 +1,7 @@
+
 package com.example.calendar.entity;
+
+import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,27 +15,27 @@ import lombok.Data;
 @Entity
 @Table(name = "Finance")
 public class Finance {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-	
-	@Column(name = "user_id",nullable = false)
+	private Integer id;
+
+	@Column(name = "user_id", nullable = false)
 	private String userId;
-	
+
 	//収支か支出なのかを区別する
-	@Column(nullable = false)
+	@Column(nullable = false, length = 10)
 	private String type;
-	
+
 	@Column(nullable = false)
-	private String amount;
-	
+	private Integer amount;
+
 	@Column(nullable = false)
-	private String date;
-	
+	private LocalDate date;
+
 	@Column(length = 50)
 	private String category;
-	
+
 	@Column(columnDefinition = "TEXT")
 	private String memo;
 

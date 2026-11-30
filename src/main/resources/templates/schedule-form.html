@@ -4,7 +4,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>予定の新規登録</title>
+	<title th:text="${scheduleForm.id == null ? '予定の新規登録' : '予定の編集'}">予定の新規登録</title>
 	<link rel="stylesheet" th:href="@{/css/app.css}">
 
 	<style>
@@ -55,12 +55,6 @@
 			outline: none;
 			border-color: #4169e1;
 			box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
-		}
-
-		#scheduleForm input[type="color"] {
-			height: 48px;
-			padding: 5px;
-			cursor: pointer;
 		}
 
 		#scheduleForm textarea {
@@ -117,7 +111,9 @@
 <body>
 
 	<header>
-		<h1>予定の新規登録</h1>
+		<h1 th:text="${scheduleForm.id == null ? '予定の新規登録' : '予定の編集'}">
+			予定の新規登録
+		</h1>
 
 		<nav>
 			<a th:href="@{/main}">ホーム</a>
@@ -130,9 +126,14 @@
 	<main>
 		<section class="card schedule-card">
 
-			<h2>予定情報を入力してください</h2>
+			<h2 th:text="${scheduleForm.id == null ? '予定情報を入力してください' : '予定情報を変更してください'}">
+				予定情報を入力してください
+			</h2>
 
-			<form id="scheduleForm" th:action="@{/schedule/new}" th:object="${scheduleForm}" method="post">
+			<form id="scheduleForm" th:action="@{/schedule/save}" th:object="${scheduleForm}" method="post">
+
+				<!-- 編集時に予定IDを送信する -->
+				<input type="hidden" th:field="*{id}">
 
 				<div class="form-group">
 					<label for="title">
@@ -160,7 +161,7 @@
 
 				<div class="form-group">
 					<label for="genre">ジャンル</label>
-					<select id="genre" th:field="*{genre}" required>
+					<select id="genre" th:field="*{genre}">
 						<option value="">選択してください</option>
 						<option value="学校">学校</option>
 						<option value="アルバイト">アルバイト</option>
@@ -169,19 +170,20 @@
 					</select>
 				</div>
 
-				<div class="form-group">
-					<label for="color">予定の色</label>
-					<input id="color" type="color" th:field="*{color}">
-				</div>
-
 				<div class="form-group full-width">
 					<label for="memo">メモ</label>
-					<textarea id="memo" th:field="*{memo}" maxlength="500" placeholder="予定の詳細を入力"></textarea>
+					<textarea id="memo" th:field="*{memo}" maxlength="500" placeholder="予定の詳細を入力">
+                    </textarea>
 				</div>
 
 				<div class="form-actions">
-					<button type="submit">予定を登録する</button>
-					<a class="button button-secondary" th:href="@{/main}">戻る</a>
+					<button type="submit" th:text="${scheduleForm.id == null ? '予定を登録する' : '変更を保存する'}">
+						予定を登録する
+					</button>
+
+					<a class="button button-secondary" th:href="@{/main}">
+						戻る
+					</a>
 				</div>
 
 			</form>

@@ -5,7 +5,6 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>初期設定画面</title>
-
 	<style>
 		* {
 			box-sizing: border-box;
@@ -123,14 +122,18 @@
 
 		.complete-button {
 			display: block;
+			width: 100%;
 			text-align: center;
 			margin-top: 30px;
 			padding: 14px;
 			background: #16a34a;
 			color: white;
+			border: none;
 			text-decoration: none;
 			border-radius: 10px;
 			font-weight: bold;
+			cursor: pointer;
+			font-size: 16px;
 		}
 
 		.complete-button:hover {
@@ -150,20 +153,16 @@
 </head>
 
 <body>
-
 	<header>初期設定</header>
-
 	<div class="container">
 		<div class="card">
-
 			<h2>ジャンル・色の設定</h2>
-
 			<p class="description">
 				カレンダーで使用するジャンルと色を設定してください。
 			</p>
 
+			<!-- ジャンル入力フォーム -->
 			<form id="categoryForm">
-
 				<div class="form-group">
 					<label for="categoryName">ジャンル名</label>
 					<input type="text" id="categoryName" placeholder="例：学校、アルバイト、趣味" maxlength="50" required>
@@ -186,23 +185,24 @@
 				<button type="submit" class="button">
 					＋ ジャンルを追加
 				</button>
-
 			</form>
 
 			<div class="category-list">
-
 				<h3>登録済みジャンル</h3>
-
 				<div id="categoryItems">
 					<p id="emptyMessage">まだジャンルが登録されていません。</p>
 				</div>
-
 			</div>
 
-			<a th:href="@{/main}" href="/main" class="complete-button">
-				設定を完了する
-			</a>
+			<!-- 初期設定をサーバーに送信するフォーム -->
+			<form id="completeForm" th:action="@{/initial-settings}" method="post" th:object="${initialSettingsForm}">
 
+				<div id="hiddenCategories"></div>
+
+				<button type="submit" class="complete-button">
+					設定を完了する
+				</button>
+			</form>
 		</div>
 	</div>
 
@@ -210,7 +210,12 @@
 		const categoryForm = document.getElementById("categoryForm");
 		const categoryItems = document.getElementById("categoryItems");
 		const emptyMessage = document.getElementById("emptyMessage");
+		const hiddenCategories = document.getElementById("hiddenCategories");
 
+		// 登録するジャンル一覧
+		const categories = [];
+
+		// ジャンルを追加する
 		categoryForm.addEventListener("submit", function (event) {
 			event.preventDefault();
 
@@ -222,10 +227,18 @@
 				return;
 			}
 
+			// ジャンル情報を配列に追加する
+			categories.push({
+				name: name,
+				type: type,
+				color: color
+			});
+
 			if (emptyMessage) {
 				emptyMessage.remove();
 			}
 
+			// 追加したジャンルを画面に表示する
 			const item = document.createElement("div");
 			item.className = "category-item";
 
@@ -234,6 +247,7 @@
 			circle.style.backgroundColor = color;
 
 			const text = document.createElement("span");
+
 			const typeNames = {
 				schedule: "予定",
 				income: "収入",
@@ -248,8 +262,39 @@
 
 			categoryForm.reset();
 		});
-	</script>
 
+		// 設定完了時にジャンル情報を送信する
+		document.getElementById("completeForm").addEventListener("submit", function (event) {
+
+			// 送信用の入力欄を初期化する
+			hiddenCategories.innerHTML = "";
+
+			// ジャンル一覧を送信用の入力欄に変換する
+			categories.forEach(function (category, index) {
+
+				const fields = [
+					{name: "name", value: category.name},
+					{name: "type", value: category.type},
+					{name: "color", value: category.color}
+				];
+
+				fields.forEach(function (field) {
+					const input = document.createElement("input");
+					input.type = "hidden";
+					input.name = "categories[" + index + "]." + field.name;
+					input.value = field.value;
+
+					hiddenCategories.appendChild(input);
+				});
+			});
+
+			// ジャンルが1つもない場合は送信しない
+			if (categories.length === 0) {
+				event.preventDefault();
+				alert("ジャンルを1つ以上登録してください。");
+			}
+		});
+	</script>
 </body>
 
 </html>

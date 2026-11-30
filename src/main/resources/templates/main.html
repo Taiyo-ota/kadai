@@ -1,117 +1,181 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ja">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>カレンダー＆家計簿 - メイン画面</title>
-    <!-- CSSは後で作成するものを読み込み -->
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>カレンダー＆家計簿 - メイン画面</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
-    <header>
-        <h1>カレンダー＆家計簿</h1>
-    </header>
+	<header>
+		<h1>カレンダー＆家計簿</h1>
+		<nav>
+			<a th:href="@{/schedule}">予定一覧</a>
+			<a th:href="@{/schedule/new}">予定を登録</a>
+			<a th:href="@{/income-expense/new}">収支を登録</a>
+		</nav>
+	</header>
 
-    <main class="container">
-        <!-- 1. 今月の収支表示エリア -->
-        <section class="summary-cards">
-            <div class="card income">
-                <h3>今月の収入</h3>
-                <p id="total-income">¥0</p>
-            </div>
-            <div class="card expense">
-                <h3>今月の支出</h3>
-                <p id="total-expense">¥0</p>
-            </div>
-            <div class="card balance">
-                <h3>今月の収支差額</h3>
-                <p id="total-balance">¥0</p>
-            </div>
-        </section>
+	<main class="container">
 
-        <!-- 2. 表示モード切替タブ（すべて / 予定 / 収支） -->
-        <section class="filter-tabs">
-            <button type="button" class="tab-btn active" onclick="filterItems('ALL')">すべて</button>
-            <button type="button" class="tab-btn" onclick="filterItems('SCHEDULE')">予定</button>
-            <button type="button" class="tab-btn" onclick="filterItems('FINANCE')">収支</button>
-        </section>
+		<!-- 1. 今月の収支表示エリア -->
+		<section class="summary-cards">
+			<div class="card income">
+				<h3>今月の収入</h3>
+				<p id="total-income">¥0</p>
+			</div>
 
-        <div class="main-grid">
-            <!-- 3. カレンダー＆登録済みデータ一覧 -->
-            <section class="calendar-area">
-                <div class="calendar-header">
-                    <h2 id="current-month">2026年 11月</h2>
-                    <div>
-                        <button type="button" id="prev-month">&lt;</button>
-                        <button type="button" id="next-month">&gt;</button>
-                    </div>
-                </div>
-                
-                <!-- JSでカレンダーグリッドを描画する領域 -->
-                <div id="calendar-grid" class="calendar-grid"></div>
+			<div class="card expense">
+				<h3>今月の支出</h3>
+				<p id="total-expense">¥0</p>
+			</div>
 
-                <!-- 登録データ一覧（動作確認・編集遷移用） -->
-                <h3>登録済みの予定・収支一覧</h3>
-                <ul id="item-list" class="item-list">
-                    <li th:each="item : ${items}" 
-                        th:data-type="${item.type}"
-                        th:style="'border-left: 5px solid ' + ${item.color}">
-                        <span th:text="${item.date}">2026-11-16</span>
-                        <span th:text="${item.genre}">[ジャンル]</span>
-                        <strong th:text="${item.title}">タイトル</strong>
-                        <span th:if="${item.amount != null}" th:text="'¥' + ${item.amount}">¥1000</span>
-                        
-                        <!-- 編集画面へのリンク -->
-                        <a th:href="@{/calendar/edit/{id}(id=${item.id})}" class="btn-edit">編集・削除</a>
-                    </li>
-                </ul>
-            </section>
+			<div class="card balance">
+				<h3>今月の収支差額</h3>
+				<p id="total-balance">¥0</p>
+			</div>
+		</section>
 
-            <!-- 4. 予定・収支の新規登録フォーム -->
-            <section class="input-area">
-                <h2>予定・収支の記録</h2>
-                <form th:action="@{/calendar/save}" th:object="${calendarForm}" method="post">
-                    <div class="form-group">
-                        <label>種別</label>
-                        <select th:field="*{type}" id="type-select" onchange="toggleAmountField()" required>
-                            <option value="SCHEDULE">予定</option>
-                            <option value="INCOME">収入</option>
-                            <option value="EXPENSE">支出</option>
-                        </select>
-                    </div>
+		<!-- 2. 表示モード切替タブ -->
+		<section class="filter-tabs">
+			<button type="button" class="tab-btn active" data-filter="ALL" onclick="filterItems('ALL')">
+				すべて
+			</button>
 
-                    <div class="form-group">
-                        <label>日付</label>
-                        <input type="date" th:field="*{date}" required>
-                    </div>
+			<button type="button" class="tab-btn" data-filter="SCHEDULE" onclick="filterItems('SCHEDULE')">
+				予定
+			</button>
 
-                    <div class="form-group">
-                        <label>タイトル・内容</label>
-                        <input type="text" th:field="*{title}" placeholder="例：アルバイト、ランチ代" required>
-                    </div>
+			<button type="button" class="tab-btn" data-filter="FINANCE" onclick="filterItems('FINANCE')">
+				収支
+			</button>
+		</section>
 
-                    <div class="form-group" id="amount-group" style="display: none;">
-                        <label>金額（円）</label>
-                        <input type="number" th:field="*{amount}" placeholder="例：1000">
-                    </div>
+		<div class="main-grid">
 
-                    <div class="form-group">
-                        <label>ジャンル</label>
-                        <input type="text" th:field="*{genre}" placeholder="例：仕事、食費、プライベート">
-                    </div>
+			<!-- 3. カレンダー＆登録済みデータ一覧 -->
+			<section class="calendar-area">
 
-                    <div class="form-group">
-                        <label>メモ</label>
-                        <textarea th:field="*{memo}" rows="2"></textarea>
-                    </div>
+				<div class="calendar-header">
+					<h2 id="current-month"></h2>
 
-                    <button type="submit" class="btn-submit">登録する</button>
-                </form>
-            </section>
-        </div>
-    </main>
+					<div>
+						<button type="button" id="prev-month">&lt;</button>
+						<button type="button" id="next-month">&gt;</button>
+					</div>
+				</div>
 
-    <!-- JSは後で作成するものを読み込み -->
-    <script th:src="@{/js/main.js}"></script>
+				<!-- JSでカレンダーを描画 -->
+				<div id="calendar-grid" class="calendar-grid"></div>
+
+				<!-- 予定一覧 -->
+				<h3>登録済みの予定</h3>
+
+				<ul id="schedule-list" class="item-list">
+					<li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}">
+
+						<div>
+							<span th:text="${item.date}"></span>
+
+							<span th:if="${item.startTime != null}" th:text="${item.startTime}">
+							</span>
+
+							<span th:if="${item.endTime != null}" th:text="${item.endTime}">
+							</span>
+
+							<strong th:text="${item.title}"></strong>
+
+							<span th:if="${item.genre != null}" th:text="${item.genre}">
+							</span>
+						</div>
+
+						<div>
+							<a th:href="@{/schedule/edit/{id}(id=${item.id})}" class="btn-edit">
+								編集
+							</a>
+
+							<form th:action="@{/schedule/delete/{id}(id=${item.id})}" method="post">
+								<button type="submit" class="btn-delete">
+									削除
+								</button>
+							</form>
+						</div>
+					</li>
+
+					<li th:if="${#lists.isEmpty(schedules)}">
+						予定はまだ登録されていません。
+					</li>
+				</ul>
+
+				<!-- 収支一覧 -->
+				<h3>登録済みの収支</h3>
+
+				<ul id="finance-list" class="item-list">
+					<li th:each="item : ${finances}" class="finance-item" th:data-date="${item.date}"
+						th:data-type="${item.type}" th:data-amount="${item.amount}">
+
+						<div>
+							<span th:text="${item.date}"></span>
+
+							<strong th:text="${item.category}"></strong>
+
+							<span th:text="${item.type == 'INCOME' ? '収入' : '支出'}"></span>
+
+							<span th:text="'¥' + ${#numbers.formatInteger(item.amount, 1, 'COMMA')}"></span>
+
+							<span th:if="${item.memo != null}" th:text="${item.memo}">
+							</span>
+						</div>
+
+						<div>
+							<a th:href="@{/income-expense/edit/{id}(id=${item.id})}" class="btn-edit">
+								編集
+							</a>
+
+							<form th:action="@{/income-expense/delete/{id}(id=${item.id})}" method="post">
+								<button type="submit" class="btn-delete">
+									削除
+								</button>
+							</form>
+						</div>
+					</li>
+
+					<li th:if="${#lists.isEmpty(finances)}">
+						収支はまだ登録されていません。
+					</li>
+				</ul>
+
+			</section>
+
+			<!-- 4. 新規登録への案内 -->
+			<section class="input-area">
+				<h2>新しい記録を登録する</h2>
+
+				<div class="form-group">
+					<h3>予定を登録</h3>
+					<p>日付・時間・ジャンル・メモなどを登録できます。</p>
+
+					<a th:href="@{/schedule/new}" class="btn-submit">
+						予定を登録する
+					</a>
+				</div>
+
+				<div class="form-group">
+					<h3>収支を登録</h3>
+					<p>収入・支出・金額・カテゴリなどを登録できます。</p>
+
+					<a th:href="@{/income-expense/new}" class="btn-submit">
+						収支を登録する
+					</a>
+				</div>
+			</section>
+
+		</div>
+	</main>
+
+	<script th:src="@{/js/main.js}"></script>
 </body>
+
 </html>

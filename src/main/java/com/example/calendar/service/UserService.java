@@ -1,6 +1,8 @@
+
 package com.example.calendar.service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,15 +29,19 @@ public class UserService {
 	}
 
 	// ユーザーを新規登録する
-	public boolean register(SignupForm form) {
+	public Optional<User> register(SignupForm form) {
 
 		// メールアドレスが登録済みか確認する
 		if (userRepository.findByEmail(form.getEmail()).isPresent()) {
-			return false;
+			return Optional.empty();
 		}
 
 		// ユーザー情報を作成する
 		User user = new User();
+
+		// ユーザーIDを自動生成する
+		user.setId(UUID.randomUUID().toString());
+
 		user.setEmail(form.getEmail());
 		user.setName(form.getName());
 
@@ -43,9 +49,9 @@ public class UserService {
 		user.setPassword(passwordEncoder.encode(form.getPassword()));
 
 		// データベースに登録する
-		userRepository.save(user);
+		User savedUser = userRepository.save(user);
 
-		return true;
+		return Optional.of(savedUser);
 	}
 
 	// ログイン認証を行う

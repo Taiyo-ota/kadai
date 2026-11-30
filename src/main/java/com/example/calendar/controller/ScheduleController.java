@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.example.calendar.entity.Schedule;
-import com.example.calendar.form.ScheduleForm;
-import com.example.calendar.service.ScheduleService;
+import com.example.calendar.entity.Calendar;
+import com.example.calendar.form.CalendarForm;
+import com.example.calendar.service.CalendarService;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -22,71 +22,146 @@ import lombok.RequiredArgsConstructor;
 public class ScheduleController {
 
 	// 予定情報を操作するService
-	private final ScheduleService scheduleService;
+	private final CalendarService calendarService;
 
 	// 予定一覧を取得する
 	@GetMapping
 	public String showList(Model model, HttpSession session) {
 
 		// ログイン中のユーザーIDを取得する
-		Long userId = (Long) session.getAttribute("userId");
+		String userId = (String) session.getAttribute("userId");
 
-		// 予定一覧を取得する
-		model.addAttribute("schedules", scheduleService.findByUserId(userId));
+		// ログインしていない場合はログイン画面へ移動する
+		if (userId == null) {
+			return "redirect:/login";
+		}
+
+		// ログイン中のユーザーの予定一覧を取得する
+		model.addAttribute("schedules", calendarService.findByUserId(userId));
 
 		return "schedule/list";
 	}
 
 	// 新規登録画面を表示する
 	@GetMapping("/new")
-	public String newSchedule(Model model) {
-		model.addAttribute("scheduleForm", new ScheduleForm());
-		return "schedule/new";
+	public String newSchedule(Model model, HttpSession session) {
+
+		// ログイン中のユーザーIDを確認する
+		String userId = (String) session.getAttribute("userId");
+
+		if (userId == null) {
+			return "redirect:/login";
+		}
+
+		// 入力フォームを用意する
+		model.addAttribute("scheduleForm", new CalendarForm());
+
+		return "schedule-form";
 	}
 
-	// 編集画面を表示する
-	@GetMapping("/edit/{id}")
-	public String editSchedule(@PathVariable Long id, Model model) {
-
-		Schedule schedule = scheduleService.findById(id);
-
-		model.addAttribute("schedule", schedule);
-
-		return "schedule/edit";
-	}
-
-	// 新規登録・更新処理
+	// 予定を登録・更新する
 	@PostMapping("/save")
 	public String saveSchedule(
-			@ModelAttribute ScheduleForm form,
+			@ModelAttribute("scheduleForm") CalendarForm form,
 			HttpSession session) {
 
 		// ログイン中のユーザーIDを取得する
-		Long userId = (Long) session.getAttribute("userId");
+		String userId = (String) session.getAttribute("userId");
 
-		// 予定情報を作成する
-		Schedule schedule = new Schedule();
-
-		if (form.getId() != null) {
-			schedule.setId(form.getId());
+		if (userId == null) {
+			return "redirect:/login";
 		}
 
-		schedule.setTitle(form.getTitle());
-		schedule.setScheduleDate(form.getDate());
-		schedule.setMemo(form.getMemo());
+		Calendar calendar;
 
-		// ユーザー情報を設定する
-		// ※ カテゴリー設定は後で追加
+		// 編集の場合は既存の予定を取得する
+		if (form.getId() != null) {
 
-		scheduleService.save(schedule);
+			// 自分の予定だけを取得する
+			calendar = calendarService.findByIdAndUserId(
+					form.getId(), userId);
+
+			// 予定が存在しない場合は一覧へ戻る
+			if (calendar == null) {
+				return "redirect:/schedule";
+			}
+
+		} else {
+
+			// 新規登録の場合は予定情報を新しく作成する
+			calendar = new Calendar();
+
+			// ログイン中のユーザーIDを設定する
+			calendar.setUserId(userId);
+		}
+
+		// 入力内容を予定情報に設定する
+		calendar.setTitle(form.getTitle());
+		calendar.setDate(form.getDate());
+		calendar.setStartTime(form.getStartTime());
+		calendar.setEndTime(form.getEndTime());
+		calendar.setGenre(form.getGenre());
+		calendar.setMemo(form.getMemo());
+
+		// 予定を保存する
+		calendarService.save(calendar);
 
 		return "redirect:/schedule";
 	}
 
-	// 削除処理
+	// 編集画面を表示する
+	@GetMapping("/edit/{id}")
+	public String editSchedule(
+			@PathVariable Integer id,
+			Model model,
+			HttpSession session) {
+
+		// ログイン中のユーザーIDを取得する
+		String userId = (String) session.getAttribute("userId");
+
+		if (userId == null) {
+			return "redirect:/login";
+		}
+
+		// 自分の予定だけを取得する
+		Calendar calendar = calendarService.findByIdAndUserId(id, userId);
+
+		if (calendar == null) {
+			return "redirect:/schedule";
+		}
+
+		// 予定情報をフォームに設定する
+		CalendarForm form = new CalendarForm();
+
+		form.setId(calendar.getId());
+		form.setTitle(calendar.getTitle());
+		form.setDate(calendar.getDate());
+		form.setStartTime(calendar.getStartTime());
+		form.setEndTime(calendar.getEndTime());
+		form.setGenre(calendar.getGenre());
+		form.setMemo(calendar.getMemo());
+
+		model.addAttribute("scheduleForm", form);
+
+		return "schedule-form";
+	}
+
+	// 予定を削除する
 	@PostMapping("/delete/{id}")
-	public String deleteSchedule(@PathVariable Long id) {
-		scheduleService.delete(id);
+	public String deleteSchedule(
+			@PathVariable Integer id,
+			HttpSession session) {
+
+		// ログイン中のユーザーIDを取得する
+		String userId = (String) session.getAttribute("userId");
+
+		if (userId == null) {
+			return "redirect:/login";
+		}
+
+		// 自分の予定だけを削除する
+		calendarService.delete(id, userId);
+
 		return "redirect:/schedule";
 	}
 }
