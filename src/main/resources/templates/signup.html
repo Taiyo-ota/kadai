@@ -1,49 +1,58 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>アカウント作成</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アカウントの作成</title>
+    <link rel="stylesheet" th:href="@{/css/signup.css}">
 </head>
-
 <body>
-	<h1>アカウント作成</h1>
+    <!-- 上部ステップ進捗バー -->
+    <div class="step-header">
+        <div class="step-item active">
+            <div class="step-label">STEP 1: Account Creation</div>
+            <div class="step-bar"></div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-item">
+            <div class="step-label">STEP 2: Genre  Colors</div>
+            <div class="step-bar"></div>
+        </div>
+    </div>
 
-	<form th:action="@{/signup}" th:object="${signupForm}" method="post">
+    <!-- メインカード -->
+    <div class="signup-container">
+        <div class="signup-subtitle">初期設定｜ステップ 1</div>
+        <h1 class="signup-title">アカウントの作成</h1>
 
-		<div>
-			<label for="email">メールアドレス</label>
-			<input type="email" id="email" th:field="*{email}" maxlength="255" required>
-			<p th:errors="*{email}"></p>
-			<p th:if="${emailError}" th:text="${emailError}"></p>
-		</div>
+        <div th:if="${error}" class="error-message" th:text="${error}"></div>
 
-		<div>
-			<label for="name">ユーザー名</label>
-			<input type="text" id="name" th:field="*{name}" maxlength="50" required>
-			<p th:errors="*{name}"></p>
-		</div>
+        <form th:action="@{/signup}" th:object="${signupForm}" method="post">
+            <div class="form-group">
+                <label for="name">ユーザー名</label>
+                <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="例: 山田 太郎" required>
+                <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
 
-		<div>
-			<label for="password">パスワード</label>
-			<input type="password" id="password" th:field="*{password}" required>
-			<p th:errors="*{password}"></p>
-		</div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="example@gmail.com" required>
+                <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
 
-		<div>
-			<label for="passwordConfirm">パスワード（確認用）</label>
-			<input type="password" id="passwordConfirm" th:field="*{passwordConfirm}" required>
-			<p th:errors="*{passwordConfirm}"></p>
-		</div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="例: パスワードを入力" required>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            </div>
 
-		<button type="submit" id="signupButton">アカウント作成</button>
-	</form>
-
-	<p>
-		すでにアカウントをお持ちの方は
-		<a th:href="@{/login}">ログイン</a>
-	</p>
+            <div class="button-group">
+                <a th:href="@{/login}" class="btn btn-cancel">Cancel</a>
+                <button type="submit" class="btn btn-next">Next</button>
+            </div>
+        </form>
+    </div>
 </body>
-
 </html>

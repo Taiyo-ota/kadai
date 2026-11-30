@@ -1,33 +1,40 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>ログイン画面</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ログイン</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
-
 <body>
-	<h1>ログイン</h1>
+    <div class="auth-container">
+        <div class="auth-subtitle">カレンダー＆家計簿アプリ</div>
+        <h1 class="auth-title">ログイン</h1>
 
-	<form th:action="@{/login}" method="post">
-		<div>
-			<label for="email">メールアドレス</label>
-			<input type="email" id="email" name="email" required>
-		</div>
+        <!-- エラー表示 -->
+        <div th:if="${error}" class="error-message" th:text="${error}"></div>
 
-		<div>
-			<label for="password">パスワード</label>
-			<input type="password" id="password" name="password" required>
-		</div>
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="example@gmail.com" required>
+            </div>
 
-		<p th:if="${loginError}" th:text="${loginError}"></p>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="例: パスワードを入力" required>
+                </div>
+            </div>
 
-		<button type="submit" id="loginButton">ログイン</button>
-	</form>
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">ログイン</button>
+            </div>
+        </form>
 
-	<p>アカウントをお持ちでない方</p>
-	<a th:href="@{/signup}">新規登録</a>
+        <div class="auth-footer">
+            アカウントをお持ちでない方は <a th:href="@{/signup}">新規登録</a>
+        </div>
+    </div>
 </body>
-
 </html>
