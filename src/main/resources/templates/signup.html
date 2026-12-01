@@ -47,6 +47,13 @@
                 </div>
                 <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
             </div>
+            <div class="form-group">
+                <label for="passwordConfirm">Password（確認用）</label>
+                <div class="password-wrapper">
+                    <input type="password" id="passwordConfirm" th:field="*{passwordConfirm}" class="form-control" placeholder="例: もう一度パスワードを入力" required>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}"></div>
+            </div>
 
             <div class="button-group">
                 <a th:href="@{/login}" class="btn btn-cancel">Cancel</a>

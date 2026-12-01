@@ -23,6 +23,9 @@ public class Calendar {
 
 	@Column(name = "user_id", nullable = false)
 	private String userId;
+	
+	@Column()
+	private String type;
 
 	@Column(nullable = false, length = 100)
 	private String title;
@@ -35,11 +38,17 @@ public class Calendar {
 
 	@Column(name = "end_time")
 	private LocalTime endTime;
+	
+	@Column()
+	private String amount;
 
 	@Column(length = 50)
 	private String genre;
 
 	@Column(columnDefinition = "TEXT")
 	private String memo;
+	
+	@Column
+	private String color;
 
 }

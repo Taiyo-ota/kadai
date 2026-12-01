@@ -35,7 +35,7 @@ public class CalendarController {
 
 		// ログイン中のユーザーの予定一覧を取得する
 		model.addAttribute("schedules",
-				calendarService.findByUserId(userId));
+				calendarService.findById(userId));
 
 		// ログイン中のユーザーの収支一覧を取得する
 		model.addAttribute("finances",

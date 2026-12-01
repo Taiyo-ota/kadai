@@ -1,4 +1,3 @@
-
 package com.example.calendar.controller;
 
 import org.springframework.stereotype.Controller;
@@ -37,7 +36,7 @@ public class ScheduleController {
 		}
 
 		// ログイン中のユーザーの予定一覧を取得する
-		model.addAttribute("schedules", calendarService.findByUserId(userId));
+		model.addAttribute("schedules", calendarService.findById(userId));
 
 		return "schedule/list";
 	}
@@ -77,7 +76,7 @@ public class ScheduleController {
 		// 編集の場合は既存の予定を取得する
 		if (form.getId() != null) {
 
-			// 自分の予定だけを取得する
+			// 【訂正】自分の予定だけを取得する（editScheduleとメソッド名を統一）
 			calendar = calendarService.findByIdAndUserId(
 					form.getId(), userId);
 
@@ -93,6 +92,9 @@ public class ScheduleController {
 
 			// ログイン中のユーザーIDを設定する
 			calendar.setUserId(userId);
+
+			// 【追加】デフォルトの色を設定する
+			calendar.setColor("#3B82F6");
 		}
 
 		// 入力内容を予定情報に設定する

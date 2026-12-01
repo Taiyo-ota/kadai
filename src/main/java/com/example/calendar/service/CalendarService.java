@@ -3,9 +3,9 @@ package com.example.calendar.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.calendar.entity.Calendar;
-import com.example.calendar.form.CalendarForm;
 import com.example.calendar.repository.CalendarRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -16,45 +16,28 @@ public class CalendarService {
 
     private final CalendarRepository calendarRepository;
 
-    // 日付順で一覧を取得
-    public List<Calendar> findAll() {
-        return calendarRepository.findAllByOrderByDateAsc();
+    // ユーザーの予定一覧を日付順で取得
+    public List<Calendar> findById(String userId) {
+        return calendarRepository.findByUserIdOrderByDateAsc(userId);
     }
 
-    // IDから1件取得
-    public Calendar findById(Integer id) {
-        return calendarRepository.findById(id).orElse(null);
+    // IDとユーザーIDから1件取得
+    public Calendar findByIdAndUserId(Integer id, String userId) {
+        return calendarRepository.findByIdAndUserId(id, userId).orElse(null);
     }
 
-    // Entityから登録
+    // 予定を登録・更新
+    @Transactional
     public Calendar save(Calendar calendar) {
         return calendarRepository.save(calendar);
     }
 
-    // Formから新規登録・更新
-    public void save(CalendarForm form) {
-
-        Calendar item = new Calendar();
-
-        if (form.getId() != null) {
-            item.setId(form.getId());
+    // 自分の予定だけを削除
+    @Transactional
+    public void delete(Integer id, String userId) {
+        Calendar target = calendarRepository.findByIdAndUserId(id, userId).orElse(null);
+        if (target != null) {
+            calendarRepository.delete(target);
         }
-
-        item.setType(form.getType());
-        item.setTitle(form.getTitle());
-        item.setDate(form.getDate());
-        item.setAmount(form.getAmount());
-        item.setGenre(form.getGenre());
-        item.setMemo(form.getMemo());
-
-        // 仮のデフォルト色
-        item.setColor("#3B82F6");
-
-        calendarRepository.save(item);
-    }
-
-    // IDから削除
-    public void delete(Integer id) {
-        calendarRepository.deleteById(id);
     }
 }
