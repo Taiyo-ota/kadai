@@ -133,6 +133,6 @@ public class RegisterController {
 		session.removeAttribute("initialSettingsEmail");
 
 		// ログイン画面へ移動する
-		return "redirect:/login";
+		return "redirect:/main";
 	}
 }

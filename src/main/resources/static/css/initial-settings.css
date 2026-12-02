@@ -1,6 +1,5 @@
 @charset "UTF-8";
 
-/* 全体のベース設定（淡いパステルグラデーション背景） */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -20,7 +19,7 @@ body {
     gap: 20px;
 }
 
-/* 上部ステップインジケーターバー（STEP 2 アクティブ状態） */
+/* 上部ステップインジケーターバー */
 .step-header {
     background-color: #ffffff;
     width: 100%;
@@ -58,12 +57,10 @@ body {
     position: relative;
 }
 
-/* 完了したSTEP1のバー */
 .step-item.completed .step-bar {
     background-color: #3b82f6;
 }
 
-/* 現在のSTEP2のバー（途中まで青色＋ドット） */
 .step-item.active .step-bar {
     background: linear-gradient(90deg, #3b82f6 55%, #e5e7eb 55%);
 }
@@ -108,13 +105,22 @@ body {
     font-size: 1.45rem;
     font-weight: 800;
     color: #111827;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
     letter-spacing: -0.02em;
 }
 
-/* セクション見出し（「デフォルトのビュー」「テーマカラー」「その他」） */
+.error-message {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    margin-bottom: 16px;
+}
+
 .section-group {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .section-label {
@@ -122,10 +128,10 @@ body {
     font-size: 0.85rem;
     font-weight: 700;
     color: #1f2937;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
-/* 丸型チップボタン（カレンダー・リスト・タイムライン・サマリー・＋） */
+/* 丸型チップボタン */
 .chip-group {
     display: flex;
     flex-wrap: wrap;
@@ -157,7 +163,6 @@ body {
     background-color: #f8fafc;
 }
 
-/* 選択されたチップ（淡い青背景＋青枠＋青文字） */
 .chip-radio:checked + .chip-label {
     background-color: #eff6ff;
     border-color: #3b82f6;
@@ -165,10 +170,8 @@ body {
     font-weight: 700;
 }
 
-/* 「＋」追加ボタン */
 .chip-add {
     background-color: #e5e7eb;
-    border-color: #e5e7eb;
     color: #374151;
     padding: 7px 14px;
     border-radius: 999px;
@@ -182,10 +185,46 @@ body {
     background-color: #d1d5db;
 }
 
-/* テーマカラー選択サークル */
+/* ビュー・ジャンル追加ボックス */
+.add-view-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: #1f2937;
+    background-color: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    outline: none;
+}
+
+.form-control-sm {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+}
+
+.btn-mini {
+    padding: 0 14px;
+    background-color: #3b82f6;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* カラー選択サークル */
 .color-picker-group {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -205,11 +244,6 @@ body {
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.color-circle:hover {
-    transform: scale(1.1);
-}
-
-/* 選択されたカラーサークルに外枠と白チェックマークを表示 */
 .color-radio:checked + .color-circle {
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #3b82f6;
 }
@@ -221,17 +255,280 @@ body {
     font-weight: 800;
 }
 
-/* カスタムジャンル入力欄 */
-.form-control {
-    width: 100%;
-    padding: 10px 14px;
-    font-size: 0.9rem;
-    color: #1f2937;
-    background-color: #ffffff;
-    border: 1.5px solid #d1d5db;
-    border-radius: 10px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+.color-add-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px dashed #9ca3af;
+    background-color: #f3f4f6;
+    color: #4b5563;
+    font-size: 1rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
-.form-control::placeholder {
+.color-add-btn:hover {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background-color: #eff6ff;
+}
+
+/* 紐づけ追加ボタン */
+.btn-link-pair {
+    width: 100%;
+    margin-top: 14px;
+    padding: 9px 12px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-link-pair:hover {
+    background-color: #dbeafe;
+    border-color: #3b82f6;
+}
+
+/* 紐づけ履歴一覧 */
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.history-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #3b82f6;
+    background-color: #eff6ff;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.history-list {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 10px;
+    min-height: 54px;
+    max-height: 150px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-empty {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    text-align: center;
+    padding: 8px 0;
+}
+
+.history-item {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.history-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.history-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #4b5563;
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.history-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.history-code {
+    font-size: 0.72rem;
+    color: #6b7280;
+    font-family: monospace;
+}
+
+.history-remove {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.history-remove:hover {
+    color: #ef4444;
+}
+
+/* 利用規約 */
+.terms-group {
+    margin-top: 14px;
+}
+
+.terms-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 6px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #374151;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: #3b82f6;
+}
+
+.checkbox-label a {
+    color: #3b82f6;
+    text-decoration: underline;
+}
+
+/* 下部ボタンエリア */
+.button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-back {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.btn-back:hover {
+    background-color: #d1d5db;
+}
+
+.btn-complete {
+    background-color: #3b82f6;
+    color: #ffffff;
+}
+
+.btn-complete:hover {
+    background-color: #2563eb;
+}
+
+/* 確認モーダル */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.45);
+    backdrop-filter: blur(3px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.modal-desc {
+    font-size: 0.82rem;
+    color: #6b7280;
+    margin-bottom: 16px;
+}
+
+.confirm-list {
+    background-color: #f9fafb;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.confirm-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.confirm-key {
+    color: #374151;
+    font-weight: 700;
+}
+
+.confirm-val {
+    color: #111827;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.preview-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
