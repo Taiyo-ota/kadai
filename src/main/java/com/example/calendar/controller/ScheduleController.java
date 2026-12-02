@@ -107,7 +107,7 @@ public class ScheduleController {
 		// 予定を保存する
 		calendarService.save(calendar);
 
-		return "redirect:/schedule";
+		return "redirect:/main";
 	}
 
 	// 編集画面を表示する
@@ -128,7 +128,7 @@ public class ScheduleController {
 		Calendar calendar = calendarService.findByIdAndUserId(id, userId);
 
 		if (calendar == null) {
-			return "redirect:/schedule";
+			return "redirect:/main";
 		}
 
 		// 予定情報をフォームに設定する
@@ -163,6 +163,6 @@ public class ScheduleController {
 		// 自分の予定だけを削除する
 		calendarService.delete(id, userId);
 
-		return "redirect:/schedule";
+		return "redirect:/main";
 	}
 }
