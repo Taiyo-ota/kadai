@@ -1,4 +1,3 @@
-
 package com.example.calendar.entity;
 
 import java.time.LocalDate;
@@ -17,38 +16,30 @@ import lombok.Data;
 @Table(name = "Calendar")
 public class Calendar {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	@Column(name = "user_id", nullable = false)
-	private String userId;
-	
-	@Column()
-	private String type;
+    @Column(name = "user_id", nullable = false)
+    private String userId;
 
-	@Column(nullable = false, length = 100)
-	private String title;
+    @Column(nullable = false, length = 100)
+    private String title;
 
-	@Column(nullable = false)
-	private LocalDate date;
+    @Column(nullable = false)
+    private LocalDate date;
 
-	@Column(name = "start_time")
-	private LocalTime startTime;
+    @Column(name = "start_time")
+    private LocalTime startTime;
 
-	@Column(name = "end_time")
-	private LocalTime endTime;
-	
-	@Column()
-	private String amount;
+    @Column(name = "end_time")
+    private LocalTime endTime;
 
-	@Column(length = 50)
-	private String genre;
+    @Column(length = 50)
+    private String genre;
 
-	@Column(columnDefinition = "TEXT")
-	private String memo;
-	
-	@Column
-	private String color;
-
+    @Column(columnDefinition = "TEXT")
+    private String memo;
+    
+    // ※ここにあった amount, color, type を削除する
 }
