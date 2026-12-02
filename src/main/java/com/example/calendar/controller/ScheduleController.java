@@ -23,29 +23,23 @@ public class ScheduleController {
 	// 予定情報を操作するService
 	private final CalendarService calendarService;
 
-	// 予定一覧を取得する
+	// メイン画面へ移動する
 	@GetMapping
-	public String showList(Model model, HttpSession session) {
+	public String showList(HttpSession session) {
 
-		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
-		// ログインしていない場合はログイン画面へ移動する
 		if (userId == null) {
 			return "redirect:/login";
 		}
 
-		// ログイン中のユーザーの予定一覧を取得する
-		model.addAttribute("schedules", calendarService.findById(userId));
-
-		return "schedule/list";
+		return "redirect:/main";
 	}
 
 	// 新規登録画面を表示する
 	@GetMapping("/new")
 	public String newSchedule(Model model, HttpSession session) {
 
-		// ログイン中のユーザーIDを確認する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -64,7 +58,6 @@ public class ScheduleController {
 			@ModelAttribute("scheduleForm") CalendarForm form,
 			HttpSession session) {
 
-		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -73,27 +66,23 @@ public class ScheduleController {
 
 		Calendar calendar;
 
-		// 編集の場合は既存の予定を取得する
+		// 編集の場合
 		if (form.getId() != null) {
 
-			// 【訂正】自分の予定だけを取得する（editScheduleとメソッド名を統一）
 			calendar = calendarService.findByIdAndUserId(
 					form.getId(), userId);
 
-			// 予定が存在しない場合は一覧へ戻る
 			if (calendar == null) {
-				return "redirect:/schedule";
+				return "redirect:/main";
 			}
 
 		} else {
 
-			// 新規登録の場合は予定情報を新しく作成する
+			// 新規登録の場合
 			calendar = new Calendar();
 
 			// ログイン中のユーザーIDを設定する
 			calendar.setUserId(userId);
-
-			
 		}
 
 		// 入力内容を予定情報に設定する
@@ -104,10 +93,11 @@ public class ScheduleController {
 		calendar.setGenre(form.getGenre());
 		calendar.setMemo(form.getMemo());
 
-		// 予定を保存する
+		// 予定をDBに保存する
 		calendarService.save(calendar);
 
-		return "redirect:/schedule";
+		// メイン画面に戻る
+		return "redirect:/main";
 	}
 
 	// 編集画面を表示する
@@ -117,7 +107,6 @@ public class ScheduleController {
 			Model model,
 			HttpSession session) {
 
-		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -128,7 +117,7 @@ public class ScheduleController {
 		Calendar calendar = calendarService.findByIdAndUserId(id, userId);
 
 		if (calendar == null) {
-			return "redirect:/schedule";
+			return "redirect:/main";
 		}
 
 		// 予定情報をフォームに設定する
@@ -153,7 +142,6 @@ public class ScheduleController {
 			@PathVariable Integer id,
 			HttpSession session) {
 
-		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -163,6 +151,7 @@ public class ScheduleController {
 		// 自分の予定だけを削除する
 		calendarService.delete(id, userId);
 
-		return "redirect:/schedule";
+		// メイン画面に戻る
+		return "redirect:/main";
 	}
 }
