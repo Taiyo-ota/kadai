@@ -93,8 +93,7 @@ public class ScheduleController {
 			// ログイン中のユーザーIDを設定する
 			calendar.setUserId(userId);
 
-			// 【追加】デフォルトの色を設定する
-			calendar.setColor("#3B82F6");
+			
 		}
 
 		// 入力内容を予定情報に設定する
