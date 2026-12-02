@@ -126,13 +126,16 @@ public class RegisterController {
 		}
 
 		// カテゴリーを登録する
-		categoryService.registerCategories(user, form);
+				categoryService.registerCategories(user, form);
 
-		// 初期設定用のセッション情報を削除する
-		session.removeAttribute("initialSettingsUserId");
-		session.removeAttribute("initialSettingsEmail");
+				// 【追加】初期設定完了後、そのままログイン状態として userId をセッションに保存する
+				session.setAttribute("userId", user.getId());
 
-		// ログイン画面へ移動する
-		return "redirect:/main";
+				// 初期設定用のセッション情報を削除する
+				session.removeAttribute("initialSettingsUserId");
+				session.removeAttribute("initialSettingsEmail");
+
+				// メイン画面へ移動する
+				return "redirect:/main";
 	}
 }
