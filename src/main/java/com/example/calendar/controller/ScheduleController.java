@@ -1,5 +1,8 @@
 package com.example.calendar.controller;
 
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,6 +10,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.calendar.entity.Calendar;
 import com.example.calendar.form.CalendarForm;
@@ -23,23 +27,32 @@ public class ScheduleController {
 	// 予定情報を操作するService
 	private final CalendarService calendarService;
 
-	// メイン画面へ移動する
+	// 予定一覧を取得する
 	@GetMapping
-	public String showList(HttpSession session) {
+	public String showList(Model model, HttpSession session) {
 
+		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
+		// ログインしていない場合はログイン画面へ移動する
 		if (userId == null) {
 			return "redirect:/login";
 		}
 
-		return "redirect:/main";
+		// ログイン中のユーザーの予定一覧を取得する
+		model.addAttribute("schedules", calendarService.findById(userId));
+
+		return "schedule/list";
 	}
 
 	// 新規登録画面を表示する
 	@GetMapping("/new")
-	public String newSchedule(Model model, HttpSession session) {
+	public String newSchedule(
+			@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate date,
+			Model model,
+			HttpSession session) {
 
+		// ログイン中のユーザーIDを確認する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -47,7 +60,12 @@ public class ScheduleController {
 		}
 
 		// 入力フォームを用意する
-		model.addAttribute("scheduleForm", new CalendarForm());
+		CalendarForm form = new CalendarForm();
+
+		// カレンダーから日付が指定された場合は初期値に設定する
+		form.setDate(date);
+
+		model.addAttribute("scheduleForm", form);
 
 		return "schedule-form";
 	}
@@ -58,6 +76,7 @@ public class ScheduleController {
 			@ModelAttribute("scheduleForm") CalendarForm form,
 			HttpSession session) {
 
+		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -66,23 +85,26 @@ public class ScheduleController {
 
 		Calendar calendar;
 
-		// 編集の場合
+		// 編集の場合は既存の予定を取得する
 		if (form.getId() != null) {
 
+			// 【訂正】自分の予定だけを取得する（editScheduleとメソッド名を統一）
 			calendar = calendarService.findByIdAndUserId(
 					form.getId(), userId);
 
+			// 予定が存在しない場合は一覧へ戻る
 			if (calendar == null) {
-				return "redirect:/main";
+				return "redirect:/schedule";
 			}
 
 		} else {
 
-			// 新規登録の場合
+			// 新規登録の場合は予定情報を新しく作成する
 			calendar = new Calendar();
 
 			// ログイン中のユーザーIDを設定する
 			calendar.setUserId(userId);
+
 		}
 
 		// 入力内容を予定情報に設定する
@@ -93,10 +115,9 @@ public class ScheduleController {
 		calendar.setGenre(form.getGenre());
 		calendar.setMemo(form.getMemo());
 
-		// 予定をDBに保存する
+		// 予定を保存する
 		calendarService.save(calendar);
 
-		// メイン画面に戻る
 		return "redirect:/main";
 	}
 
@@ -107,6 +128,7 @@ public class ScheduleController {
 			Model model,
 			HttpSession session) {
 
+		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -142,6 +164,7 @@ public class ScheduleController {
 			@PathVariable Integer id,
 			HttpSession session) {
 
+		// ログイン中のユーザーIDを取得する
 		String userId = (String) session.getAttribute("userId");
 
 		if (userId == null) {
@@ -151,7 +174,6 @@ public class ScheduleController {
 		// 自分の予定だけを削除する
 		calendarService.delete(id, userId);
 
-		// メイン画面に戻る
 		return "redirect:/main";
 	}
 }
