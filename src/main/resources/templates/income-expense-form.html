@@ -11,115 +11,7 @@
 
 	<link rel="stylesheet" th:href="@{/css/app.css}">
 
-	<style>
-		.finance-card {
-			max-width: 850px;
-			margin: 40px auto;
-			padding: 35px;
-		}
-
-		.finance-card h2 {
-			margin-bottom: 30px;
-		}
-
-		#incomeExpenseForm {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 24px;
-		}
-
-		#incomeExpenseForm .form-group {
-			display: flex;
-			flex-direction: column;
-			gap: 8px;
-			min-width: 0;
-		}
-
-		#incomeExpenseForm label {
-			font-weight: 600;
-			font-size: 14px;
-		}
-
-		#incomeExpenseForm input,
-		#incomeExpenseForm select,
-		#incomeExpenseForm textarea {
-			width: 100%;
-			min-width: 0;
-			box-sizing: border-box;
-			padding: 12px;
-			border: 1px solid #d7deeb;
-			border-radius: 10px;
-			background: white;
-			font-size: 15px;
-		}
-
-		#incomeExpenseForm input:focus,
-		#incomeExpenseForm select:focus,
-		#incomeExpenseForm textarea:focus {
-			outline: none;
-			border-color: #4169e1;
-			box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
-		}
-
-		#incomeExpenseForm textarea {
-			min-height: 120px;
-			resize: vertical;
-		}
-
-		#incomeExpenseForm .full-width {
-			grid-column: 1 / -1;
-		}
-
-		#incomeExpenseForm .form-actions {
-			grid-column: 1 / -1;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			gap: 15px;
-			margin-top: 10px;
-		}
-
-		#incomeExpenseForm .form-actions button {
-			background: #4169e1;
-			color: white;
-			border: none;
-			padding: 14px 28px;
-			border-radius: 10px;
-			font-weight: bold;
-			cursor: pointer;
-		}
-
-		#incomeExpenseForm .form-actions button:hover {
-			background: #3155c6;
-		}
-
-		#incomeExpenseForm .form-actions a {
-			padding: 14px 28px;
-			border-radius: 10px;
-			text-decoration: none;
-		}
-
-		/* 入力エラーメッセージ */
-		.error-message {
-			color: #dc2626;
-			font-size: 13px;
-		}
-
-		@media (max-width: 650px) {
-			.finance-card {
-				margin: 20px auto;
-				padding: 22px;
-			}
-
-			#incomeExpenseForm {
-				grid-template-columns: 1fr;
-			}
-
-			#incomeExpenseForm .form-actions {
-				flex-wrap: wrap;
-			}
-		}
-	</style>
+	
 </head>
 
 <body>
@@ -133,7 +25,6 @@
 			<a th:href="@{/main}">ホーム</a>
 			<a th:href="@{/schedule/new}">予定を登録</a>
 			<a th:href="@{/income-expense/new}">収支を登録</a>
-			<a th:href="@{/records}">編集・削除</a>
 		</nav>
 	</header>
 
