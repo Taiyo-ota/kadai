@@ -1,4 +1,4 @@
-
+/* global Chart */
 document.addEventListener("DOMContentLoaded", () => {
 	// 初期表示年月（現在の年月）
 	const today = new Date();
@@ -43,6 +43,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
 			renderCalendar(currentYear, currentMonth, items);
 			calculateSummary(currentYear, currentMonth, items);
+		});
+	}
+
+	// ハンバーガーメニューの開閉処理
+	const menuToggle = document.getElementById("menu-toggle");
+	const sideMenu = document.getElementById("side-menu");
+	const menuOverlay = document.getElementById("menu-overlay");
+
+	if (menuToggle && sideMenu && menuOverlay) {
+		menuToggle.addEventListener("click", () => {
+			sideMenu.classList.toggle("open");
+			menuOverlay.classList.toggle("open");
+		});
+
+		// 背景の暗い部分をクリックしたら閉じる
+		menuOverlay.addEventListener("click", () => {
+			sideMenu.classList.remove("open");
+			menuOverlay.classList.remove("open");
 		});
 	}
 
@@ -149,8 +167,7 @@ function renderCalendar(year, month, items) {
 		cell.appendChild(numSpan);
 
 		// YYYY-MM-DD形式に変換
-		const dateStr =
-			`${year}-${String(month).padStart(2, "0")}-${String(date).padStart(2, "0")}`;
+		const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(date).padStart(2, "0")}`;
 
 		// 今日の日付を強調
 		const today = new Date();
@@ -176,11 +193,8 @@ function renderCalendar(year, month, items) {
 			if (item.type === "SCHEDULE") {
 				badge.textContent = item.title;
 			} else {
-				const typeLabel =
-					item.type === "INCOME" ? "収入" : "支出";
-
-				badge.textContent =
-					`${typeLabel} ¥${item.amount.toLocaleString()}`;
+				// 「収入」「支出」の文字を消して金額だけを表示
+				badge.textContent = `¥${item.amount.toLocaleString()}`;
 			}
 
 			cell.appendChild(badge);
@@ -197,8 +211,7 @@ function calculateSummary(year, month, items) {
 	let income = 0;
 	let expense = 0;
 
-	const prefix =
-		`${year}-${String(month).padStart(2, "0")}`;
+	const prefix = `${year}-${String(month).padStart(2, "0")}`;
 
 	items.forEach(item => {
 		if (!item.date || !item.date.startsWith(prefix)) {
@@ -214,14 +227,65 @@ function calculateSummary(year, month, items) {
 
 	const balance = income - expense;
 
-	document.getElementById("total-income").textContent =
-		`¥${income.toLocaleString()}`;
+	const incomeEl = document.getElementById("total-income");
+	const expenseEl = document.getElementById("total-expense");
+	const balanceEl = document.getElementById("total-balance");
 
-	document.getElementById("total-expense").textContent =
-		`¥${expense.toLocaleString()}`;
+	if (incomeEl) incomeEl.textContent = `¥${income.toLocaleString()}`;
+	if (expenseEl) expenseEl.textContent = `¥${expense.toLocaleString()}`;
+	if (balanceEl) balanceEl.textContent = `¥${balance.toLocaleString()}`;
 
-	document.getElementById("total-balance").textContent =
-		`¥${balance.toLocaleString()}`;
+	// 円グラフを更新
+	updateChart(income, expense);
+}
+
+/**
+ * 収支の円グラフを描画・更新
+ */
+let summaryChart = null;
+
+function updateChart(income, expense) {
+	const canvas = document.getElementById("summaryChart");
+	if (!canvas || typeof Chart === "undefined") {
+		return;
+	}
+
+	if (summaryChart) {
+		summaryChart.destroy();
+	}
+
+	const hasData = income > 0 || expense > 0;
+	const chartData = hasData ? [income, expense] : [1];
+	const chartColors = hasData ? ["#10b981", "#ef4444"] : ["#e5e7eb"];
+	const chartLabels = hasData ? ["収入", "支出"] : ["データなし"];
+
+	summaryChart = new Chart(canvas, {
+		type: "doughnut",
+		data: {
+			labels: chartLabels,
+			datasets: [{
+				data: chartData,
+				backgroundColor: chartColors,
+				borderWidth: 1
+			}]
+		},
+		options: {
+			responsive: true,
+			plugins: {
+				legend: {
+					position: "bottom"
+				},
+				tooltip: {
+					enabled: hasData,
+					callbacks: {
+						label: function(context) {
+							return `${context.label}: ¥${context.raw.toLocaleString()}`;
+						}
+					}
+				}
+			}
+		}
+	});
 }
 
 /**
