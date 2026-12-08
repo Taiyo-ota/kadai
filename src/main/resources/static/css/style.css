@@ -793,3 +793,89 @@ header h1,
 		padding: 4px 6px;
 	}
 }
+
+/* ==============================
+   選択した日付の表示
+============================== */
+
+.selected-date-header {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+	margin-bottom: 24px;
+	background-color: #f4f7ff;
+	border: 1px solid #dce5ff;
+	border-radius: 12px;
+}
+
+.selected-date-info {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.selected-date-label {
+	font-size: 12px;
+	font-weight: bold;
+	color: #4169e1;
+}
+
+.selected-date-info h3 {
+	margin: 0;
+	font-size: 20px;
+	color: #26334d;
+}
+
+.selected-date-info p {
+	margin: 0;
+	font-size: 13px;
+	color: #667085;
+}
+
+.selected-date-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.selected-date-add {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 10px 16px;
+	background-color: #4169e1;
+	color: white;
+	font-size: 14px;
+	font-weight: bold;
+	text-decoration: none;
+	border-radius: 8px;
+	transition: background-color 0.2s;
+}
+
+.selected-date-add:hover {
+	background-color: #3154bd;
+}
+
+.selected-date-clear {
+	padding: 10px 16px;
+	background-color: white;
+	color: #475467;
+	font-size: 14px;
+	font-weight: bold;
+	border: 1px solid #d0d5dd;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.selected-date-clear:hover {
+	background-color: #f2f4f7;
+}
+
+/* 選択中の日付 */
+.calendar-cell.selected {
+	outline: 2px solid #4169e1;
+	outline-offset: -2px;
+	background-color: #eef3ff;
+}
