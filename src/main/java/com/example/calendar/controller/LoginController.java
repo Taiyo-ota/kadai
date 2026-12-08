@@ -57,7 +57,7 @@ public class LoginController {
 		// セッションを破棄する
 		session.invalidate();
 
+		// ログイン画面へ戻る
 		return "redirect:/login";
 	}
-	
 }

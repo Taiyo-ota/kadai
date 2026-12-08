@@ -3,7 +3,6 @@
 /* ==============================
    基本設定
 ============================== */
-
 * {
 	box-sizing: border-box;
 	margin: 0;
@@ -28,14 +27,12 @@ body {
 /* ==============================
    ヘッダー
 ============================== */
-
 header,
 .app-header {
 	background-color: #ffffff;
 	padding: 15px 30px;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 	margin-bottom: 20px;
-
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -49,7 +46,6 @@ header h1,
 }
 
 /* ハンバーガーボタン（PCでは隠す） */
-
 .hamburger-btn {
 	display: none;
 	width: 36px;
@@ -81,13 +77,11 @@ header h1,
 /* ==============================
    PC用2カラムレイアウト
 ============================== */
-
 .layout-wrapper {
 	width: 100%;
 	max-width: 1200px;
 	margin: 0 auto;
 	padding: 0 20px 40px;
-
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) 340px;
 	gap: 24px;
@@ -100,7 +94,6 @@ header h1,
 }
 
 /* 別ページ用コンテナ */
-
 .container {
 	width: 100%;
 	max-width: 1200px;
@@ -111,7 +104,6 @@ header h1,
 /* ==============================
    表示モード切替タブ
 ============================== */
-
 .filter-tabs {
 	display: flex;
 	flex-wrap: wrap;
@@ -139,7 +131,6 @@ header h1,
 /* ==============================
    カレンダー・一覧カード
 ============================== */
-
 .calendar-area,
 .list-area,
 .input-area {
@@ -155,7 +146,6 @@ header h1,
 /* ==============================
    カレンダーヘッダー
 ============================== */
-
 .calendar-header {
 	display: flex;
 	justify-content: space-between;
@@ -180,7 +170,6 @@ header h1,
 /* ==============================
    カレンダーグリッド
 ============================== */
-
 .calendar-grid {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -206,7 +195,6 @@ header h1,
 }
 
 /* 日付セル */
-
 .calendar-cell {
 	min-width: 0;
 	min-height: 75px;
@@ -236,7 +224,6 @@ header h1,
 }
 
 /* カレンダー内の予定 */
-
 .calendar-badge {
 	display: block;
 	max-width: 100%;
@@ -251,7 +238,6 @@ header h1,
 }
 
 /* 日付クリック */
-
 .calendar-cell:not(.empty) {
 	cursor: pointer;
 }
@@ -264,7 +250,6 @@ header h1,
    右側サイドパネル
    ナビ＋収支バランス
 ============================== */
-
 .side-panel {
 	min-width: 0;
 	max-width: 100%;
@@ -299,7 +284,6 @@ header h1,
 /* ==============================
    収支グラフ
 ============================== */
-
 .chart-section {
 	min-width: 0;
 	max-width: 100%;
@@ -360,7 +344,6 @@ header h1,
 /* ==============================
    登録データ一覧
 ============================== */
-
 .list-area h3 {
 	font-size: 1rem;
 	margin-top: 6px;
@@ -398,7 +381,6 @@ header h1,
 }
 
 /* 左側：情報エリア */
-
 .item-info {
 	display: flex;
 	align-items: center;
@@ -457,7 +439,6 @@ header h1,
 }
 
 /* 右側：操作ボタン */
-
 .item-actions {
 	display: flex;
 	align-items: center;
@@ -495,7 +476,6 @@ header h1,
 /* ==============================
    フォームスタイル
 ============================== */
-
 .form-group {
 	min-width: 0;
 	margin-bottom: 15px;
@@ -528,7 +508,6 @@ header h1,
 }
 
 /* 登録ボタン */
-
 .btn-submit {
 	width: 100%;
 	padding: 10px;
@@ -546,7 +525,6 @@ header h1,
 }
 
 /* キャンセルボタン */
-
 .btn-cancel {
 	display: inline-block;
 	text-align: center;
@@ -561,7 +539,6 @@ header h1,
    スマートフォン対応
    768px以下
 ============================== */
-
 @media (max-width: 768px) {
 
 	html,
@@ -572,7 +549,6 @@ header h1,
 	}
 
 	/* ヘッダー */
-
 	header,
 	.app-header {
 		padding: 12px 16px;
@@ -584,13 +560,11 @@ header h1,
 	}
 
 	/* スマホではハンバーガーボタンを表示 */
-
 	.hamburger-btn {
 		display: flex;
 	}
 
 	/* 1カラムに変更 */
-
 	.layout-wrapper {
 		display: block;
 		width: 100%;
@@ -604,7 +578,6 @@ header h1,
 	}
 
 	/* カレンダー・一覧 */
-
 	.calendar-area,
 	.list-area,
 	.input-area {
@@ -626,7 +599,6 @@ header h1,
 	}
 
 	/* カレンダー */
-
 	.calendar-grid {
 		grid-template-columns: repeat(7, minmax(0, 1fr));
 		gap: 2px;
@@ -649,7 +621,6 @@ header h1,
 	}
 
 	/* 一覧 */
-
 	.item-list li {
 		flex-wrap: wrap;
 	}
@@ -668,7 +639,6 @@ header h1,
 	}
 
 	/* 右パネルをドロワーに変更 */
-
 	.side-panel {
 		position: fixed;
 		top: 0;
@@ -691,7 +661,6 @@ header h1,
 	}
 
 	/* ドロワー右上の閉じるボタン */
-
 	.menu-close-btn {
 		display: block;
 		position: absolute;
@@ -706,7 +675,6 @@ header h1,
 	}
 
 	/* 背景オーバーレイ */
-
 	.menu-overlay.open {
 		display: block;
 		position: fixed;
@@ -716,7 +684,6 @@ header h1,
 	}
 
 	/* グラフ */
-
 	.chart-section {
 		width: 100%;
 		padding: 16px;
@@ -731,7 +698,6 @@ header h1,
    小さいスマートフォン対応
    380px以下
 ============================== */
-
 @media (max-width: 380px) {
 
 	header,
@@ -797,7 +763,6 @@ header h1,
 /* ==============================
    選択した日付の表示
 ============================== */
-
 .selected-date-header {
 	display: flex;
 	flex-direction: column;
@@ -883,109 +848,163 @@ header h1,
 /* ==============================
    日付範囲の指定
 ============================== */
-
 .selected-date-header {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 20px;
-    margin-bottom: 24px;
-    background-color: #f4f7ff;
-    border: 1px solid #dce5ff;
-    border-radius: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+	margin-bottom: 24px;
+	background-color: #f4f7ff;
+	border: 1px solid #dce5ff;
+	border-radius: 12px;
 }
 
 .selected-date-info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
 
 .selected-date-label {
-    font-size: 12px;
-    font-weight: bold;
-    color: #4169e1;
+	font-size: 12px;
+	font-weight: bold;
+	color: #4169e1;
 }
 
 .selected-date-info h3 {
-    margin: 0;
-    font-size: 20px;
-    color: #26334d;
+	margin: 0;
+	font-size: 20px;
+	color: #26334d;
 }
 
 .selected-date-info p {
-    margin: 0;
-    font-size: 13px;
-    color: #667085;
+	margin: 0;
+	font-size: 13px;
+	color: #667085;
 }
 
 /* 開始日・終了日 */
 .date-range-inputs {
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: 12px;
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	gap: 12px;
 }
 
 .date-range-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
 }
 
 .date-range-group label {
-    font-size: 13px;
-    font-weight: bold;
-    color: #475467;
+	font-size: 13px;
+	font-weight: bold;
+	color: #475467;
 }
 
 .date-range-group input {
-    padding: 9px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    background: white;
-    font-size: 14px;
-    max-width: 100%;
+	padding: 9px 10px;
+	border: 1px solid #cbd5e1;
+	border-radius: 7px;
+	background: white;
+	font-size: 14px;
+	max-width: 100%;
 }
 
 .date-range-separator {
-    padding-bottom: 9px;
-    color: #64748b;
+	padding-bottom: 9px;
+	color: #64748b;
 }
 
 /* ボタン */
 .selected-date-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
 }
 
 .selected-date-add {
-    padding: 10px 16px;
-    background-color: #4169e1;
-    color: white;
-    font-size: 14px;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+	padding: 10px 16px;
+	background-color: #4169e1;
+	color: white;
+	font-size: 14px;
+	font-weight: bold;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
 }
 
 .selected-date-add:hover {
-    background-color: #3154bd;
+	background-color: #3154bd;
 }
 
 .selected-date-clear {
-    padding: 10px 16px;
-    background-color: white;
-    color: #475467;
-    font-size: 14px;
-    font-weight: bold;
-    border: 1px solid #d0d5dd;
-    border-radius: 8px;
-    cursor: pointer;
+	padding: 10px 16px;
+	background-color: white;
+	color: #475467;
+	font-size: 14px;
+	font-weight: bold;
+	border: 1px solid #d0d5dd;
+	border-radius: 8px;
+	cursor: pointer;
 }
 
 .selected-date-clear:hover {
-    background-color: #f2f4f7;
+	background-color: #f2f4f7;
+}
+
+/* ログアウトボタン */
+.logout-form {
+	width: 100%;
+	margin: 0;
+}
+
+.logout-btn {
+	width: 100%;
+	padding: 12px 16px;
+	background: #fff1f2;
+	color: #dc2626;
+	border: 1px solid #fecaca;
+	border-radius: 10px;
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
+	transition: background-color .2s, color .2s;
+}
+
+.logout-btn:hover {
+	background: #dc2626;
+	color: #fff;
+}
+
+.logout-btn:active {
+	transform: scale(.98);
+}
+
+/* 設定ボタン */
+.settings-btn {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 12px 16px;
+	background: #f3f4f6;
+	color: #374151;
+	border: 1px solid #d1d5db;
+	border-radius: 10px;
+	font: inherit;
+	font-weight: bold;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color .2s, color .2s;
+}
+
+.settings-btn:hover {
+	background: #374151;
+	color: #fff;
+}
+
+.settings-btn:active {
+	transform: scale(.98);
 }
