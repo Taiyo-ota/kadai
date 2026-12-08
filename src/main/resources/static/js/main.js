@@ -1,6 +1,12 @@
 
 /* global Chart */
 
+// 選択中の日付
+let selectedDate = null;
+
+// 現在の表示モード
+let currentFilter = "ALL";
+
 document.addEventListener("DOMContentLoaded", () => {
 
 	// 初期表示年月（現在の年月）
@@ -141,10 +147,66 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	}
 
+	// 日付選択を解除して全件表示
+
+	const clearDateButton =
+		document.getElementById("clear-date-filter");
+
+	if (clearDateButton) {
+
+		clearDateButton.addEventListener("click", () => {
+
+			selectedDate = null;
+
+			// 選択日付の表示を戻す
+
+			const selectedDateTitle =
+				document.getElementById("selected-date-title");
+
+			if (selectedDateTitle) {
+
+				selectedDateTitle.textContent =
+					"日付を選択すると、その日の予定・収支を表示します";
+
+			}
+
+			// 予定追加リンクを隠す
+
+			const addScheduleLink =
+				document.getElementById("add-schedule-for-date");
+
+			if (addScheduleLink) {
+
+				addScheduleLink.style.display = "none";
+
+			}
+
+			// 全件表示ボタンを隠す
+
+			clearDateButton.style.display = "none";
+
+			// カレンダーの日付選択を解除
+
+			document.querySelectorAll(".calendar-cell").forEach(item => {
+
+				item.classList.remove("selected");
+
+			});
+
+			// 一覧を更新
+
+			applyItemFilters();
+
+		});
+
+	}
+
 });
 
 /**
+
  * HTML内のリストから予定・収支データを取得
+ *
  */
 
 function extractItemsFromDOM() {
@@ -196,7 +258,9 @@ function extractItemsFromDOM() {
 }
 
 /**
+
  * カレンダーの描画処理
+ *
  */
 
 function renderCalendar(year, month, items) {
@@ -299,6 +363,14 @@ function renderCalendar(year, month, items) {
 
 		}
 
+		// 選択中の日付を強調
+
+		if (selectedDate === dateStr) {
+
+			cell.classList.add("selected");
+
+		}
+
 		// その日の予定・収支を表示
 
 		const dayItems = items.filter(item => item.date === dateStr);
@@ -329,19 +401,157 @@ function renderCalendar(year, month, items) {
 
 		});
 
-		// 日付をクリックすると予定登録画面へ移動する
+		// 日付をクリックすると、その日の予定・収支を表示する
+
 		cell.addEventListener("click", () => {
-			window.location.href = `/schedule/new?date=${dateStr}`;
+
+			// 選択した日付を保存
+
+			selectedDate = dateStr;
+
+			// 選択した日付を表示
+
+			const selectedDateTitle =
+				document.getElementById("selected-date-title");
+
+			if (selectedDateTitle) {
+
+				selectedDateTitle.textContent =
+					`${year}年${month}月${date}日の予定・収支`;
+
+			}
+
+			// 予定追加リンクに日付を設定
+
+			const addScheduleLink =
+				document.getElementById("add-schedule-for-date");
+
+			if (addScheduleLink) {
+
+				addScheduleLink.href =
+					`/schedule/new?date=${dateStr}`;
+
+				addScheduleLink.style.display = "";
+
+			}
+
+			// 全件表示ボタンを表示
+
+			const clearButton =
+				document.getElementById("clear-date-filter");
+
+			if (clearButton) {
+
+				clearButton.style.display = "";
+
+			}
+
+			// カレンダーの日付選択を切り替える
+
+			document.querySelectorAll(".calendar-cell").forEach(item => {
+
+				item.classList.remove("selected");
+
+			});
+
+			cell.classList.add("selected");
+
+			// 一覧を更新
+
+			applyItemFilters();
+
 		});
 
 		grid.appendChild(cell);
 
 	}
 
+	// カレンダー内の表示も現在のタブに合わせる
+
+	applyCalendarBadgeFilter();
+
 }
 
 /**
+
+ * 選択中の日付と表示モードに合わせて一覧を絞り込む
+ *
+ */
+
+function applyItemFilters() {
+
+	// 予定一覧を絞り込む
+
+	document.querySelectorAll(".schedule-item").forEach(item => {
+
+		const matchesDate =
+			selectedDate === null ||
+			item.dataset.date === selectedDate;
+
+		const matchesType =
+			currentFilter === "ALL" ||
+			currentFilter === "SCHEDULE";
+
+		item.style.display =
+			matchesDate && matchesType ? "" : "none";
+
+	});
+
+	// 収支一覧を絞り込む
+
+	document.querySelectorAll(".finance-item").forEach(item => {
+
+		const matchesDate =
+			selectedDate === null ||
+			item.dataset.date === selectedDate;
+
+		const matchesType =
+			currentFilter === "ALL" ||
+			currentFilter === "FINANCE";
+
+		item.style.display =
+			matchesDate && matchesType ? "" : "none";
+
+	});
+
+}
+
+/**
+
+ * カレンダー内の表示をタブに合わせて切り替える
+ *
+ */
+
+function applyCalendarBadgeFilter() {
+
+	document.querySelectorAll(".calendar-badge").forEach(item => {
+
+		const type = item.dataset.type;
+
+		if (currentFilter === "ALL") {
+
+			item.style.display = "";
+
+		} else if (currentFilter === "SCHEDULE") {
+
+			item.style.display =
+				type === "SCHEDULE" ? "" : "none";
+
+		} else if (currentFilter === "FINANCE") {
+
+			item.style.display =
+				type === "INCOME" || type === "EXPENSE" ? "" : "none";
+
+		}
+
+	});
+
+}
+
+/**
+
  * 選択中の年月の収入・支出・差額を計算
+ *
  */
 
 function calculateSummary(year, month, items) {
@@ -393,7 +603,9 @@ function calculateSummary(year, month, items) {
 }
 
 /**
+
  * 収支の円グラフを描画・更新
+ *
  */
 
 let summaryChart = null;
@@ -479,10 +691,16 @@ function updateChart(income, expense) {
 }
 
 /**
+
  * 表示モード切替（すべて・予定・収支）
+ *
  */
 
 function filterItems(mode) {
+
+	// 現在の表示モードを保存
+
+	currentFilter = mode;
 
 	// タブのアクティブ表示を切り替え
 
@@ -498,51 +716,13 @@ function filterItems(mode) {
 
 	});
 
-	// 予定一覧を絞り込む
+	// 予定・収支一覧を絞り込む
 
-	document.querySelectorAll(".schedule-item").forEach(item => {
-
-		item.style.display =
-
-			mode === "ALL" || mode === "SCHEDULE" ? "" : "none";
-
-	});
-
-	// 収支一覧を絞り込む
-
-	document.querySelectorAll(".finance-item").forEach(item => {
-
-		item.style.display =
-
-			mode === "ALL" || mode === "FINANCE" ? "" : "none";
-
-	});
+	applyItemFilters();
 
 	// カレンダー内の表示も切り替える
 
-	document.querySelectorAll(".calendar-badge").forEach(item => {
-
-		const type = item.dataset.type;
-
-		if (mode === "ALL") {
-
-			item.style.display = "";
-
-		} else if (mode === "SCHEDULE") {
-
-			item.style.display =
-
-				type === "SCHEDULE" ? "" : "none";
-
-		} else if (mode === "FINANCE") {
-
-			item.style.display =
-
-				type === "INCOME" || type === "EXPENSE" ? "" : "none";
-
-		}
-
-	});
+	applyCalendarBadgeFilter();
 
 }
 
