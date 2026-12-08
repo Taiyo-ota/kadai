@@ -30,9 +30,13 @@ public class Calendar {
 	@Column(nullable = false, length = 100)
 	private String title;
 
-	// 予定日
+	// 開始日
 	@Column(nullable = false)
 	private LocalDate date;
+
+	// 終了日
+	@Column(name = "end_date")
+	private LocalDate endDate;
 
 	// 開始時間
 	@Column(name = "start_time")
