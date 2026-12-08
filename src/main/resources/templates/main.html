@@ -79,8 +79,11 @@
         <aside id="side-menu" class="side-panel">
             <button type="button" id="menu-close" class="menu-close-btn" aria-label="閉じる">×</button>
             <nav class="side-nav">
-                <a th:href="@{/schedule/new}" class="side-nav-btn">＋ 予定を追加</a>
-                <a th:href="@{/income-expense/new}" class="side-nav-btn">＋ 収支を追加</a>
+                <a th:href="@{/settings}" class="settings-btn">⚙ 設定</a>
+                <!-- ログアウトボタン -->
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="logout-btn">ログアウト</button>
+                </form>
             </nav>
             <section class="chart-section">
                 <h3>今月の収支バランス</h3>
@@ -91,12 +94,6 @@
                     <p class="balance-text">差額：<span id="total-balance">¥0</span></p>
                 </div>
             </section>
-            <!-- 設定ボタン -->
-            <a th:href="@{/settings}" class="settings-btn">⚙ 設定</a>
-            <!-- ログアウトボタン -->
-            <form th:action="@{/logout}" method="post" class="logout-form">
-                <button type="submit" class="logout-btn">ログアウト</button>
-            </form>
         </aside>
     </div>
     <div id="dateActionModal" style="display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center; z-index: 1000;">
