@@ -47,6 +47,48 @@
 			</section>
 
 			<section class="list-area">
+
+
+				<!-- 登録済みの予定 -->
+				<h3>登録済みの予定</h3>
+				<ul id="schedule-list" class="item-list">
+					<li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}">
+
+						<!-- 左側：日付・タイトル・メモ -->
+						<div class="item-info">
+							<span class="item-date" th:text="${#temporals.format(item.date, 'MM-dd')}">
+							</span>
+
+							<strong class="item-title" th:text="${item.title}">
+							</strong>
+
+							<span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}"
+								th:text="${item.memo}">
+							</span>
+						</div>
+
+						<!-- 右側：編集・削除ボタン -->
+						<div class="item-right">
+							<div class="item-actions">
+								<a th:href="@{/schedule/edit/{id}(id=${item.id})}" class="btn-edit">
+									編集
+								</a>
+
+								<form th:action="@{/schedule/delete/{id}(id=${item.id})}" method="post">
+									<button type="submit" class="btn-delete">
+										削除
+									</button>
+								</form>
+							</div>
+						</div>
+					</li>
+
+					<li class="empty-msg" th:if="${#lists.isEmpty(schedules)}">
+						予定はまだ登録されていません。
+					</li>
+				</ul>
+
+
 				<h3>登録済みの収支</h3>
 				<ul id="finance-list" class="item-list">
 					<li th:each="item : ${finances}" class="finance-item" th:data-date="${item.date}"
