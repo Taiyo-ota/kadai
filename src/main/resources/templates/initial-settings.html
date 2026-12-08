@@ -51,13 +51,13 @@
             <div class="section-group">
                 <span class="section-label">2. ビュー / ジャンルを選択</span>
                 <div class="chip-group" id="viewChipGroup">
-                    <input type="radio" id="view-calendar" name="selectedView" value="カレンダー" class="chip-radio" checked>
+                    <input type="radio" id="view-calendar" name="selectedView" value="学校" class="chip-radio" checked>
                     <label for="view-calendar" class="chip-label">学校</label>
 
-                    <input type="radio" id="view-list" name="selectedView" value="リスト" class="chip-radio">
+                    <input type="radio" id="view-list" name="selectedView" value="アルバイト" class="chip-radio">
                     <label for="view-list" class="chip-label">アルバイト</label>
 
-                    <input type="radio" id="view-timeline" name="selectedView" value="タイムライン" class="chip-radio">
+                    <input type="radio" id="view-timeline" name="selectedView" value="趣味" class="chip-radio">
                     <label for="view-timeline" class="chip-label">趣味</label>
 
                     <button type="button" id="openAddViewBtn" class="chip-add" title="ジャンル・ビューを追加">＋</button>
@@ -65,7 +65,7 @@
 
                 <!-- 「＋」を押したときに開く追加フォーム -->
                 <div id="addViewBox" class="add-view-box" style="display: none;">
-                    <input type="text" id="newViewInput" maxlength="50" class="form-control form-control-sm" placeholder="新しいジャンル名（例: 学校、食費）">
+                    <input type="text" id="newViewInput" maxlength="50" class="form-control form-control-sm" placeholder="新しいジャンル名（例: 食費、サークル）">
                     <button type="button" id="confirmAddViewBtn" class="btn-mini">追加</button>
                 </div>
             </div>
@@ -100,36 +100,35 @@
 
                 <!-- 選んだジャンルと色を紐づけるボタン -->
                 <button type="button" id="linkPairBtn" class="btn-link-pair">
-                    ↓ このジャンルと色を紐づけて追加
+                    ＋ ジャンルと色をリストに追加
                 </button>
             </div>
 
-            <!-- ④ 紐づけ履歴一覧 -->
+            <!-- 紐づけ済みの履歴 -->
             <div class="section-group">
                 <div class="history-header">
-                    <span class="section-label" style="margin-bottom: 0;">紐づけ済みの履歴</span>
-                    <span class="history-count" id="historyCount">0件</span>
+                    <span class="section-label" style="margin-bottom: 0;">登録リスト</span>
+                    <span id="historyCount" class="history-count">0件</span>
                 </div>
                 <div id="linkedHistoryList" class="history-list">
-                    <div class="history-empty">
-                        まだ紐づけがありません。上のボタンから追加してください。
-                    </div>
+                    <p class="history-empty">未登録</p>
                 </div>
             </div>
 
             <!-- 利用規約 -->
-            <div class="terms-group">
-                <div class="terms-title">Terms of Service</div>
+            <div class="terms-box">
                 <label class="checkbox-label">
-                    <input type="checkbox" id="termsCheck" required>
-                    <span><a href="#">利用規約</a>と<a href="#">プライバシーポリシー</a>に同意する</span>
+                    <input type="checkbox" name="termsAgreed" id="termsAgreed" value="true" required>
+                    <span>
+                        <a href="#" target="_blank">利用規約</a> と <a href="#" target="_blank">プライバシーポリシー</a> に同意する
+                    </span>
                 </label>
             </div>
 
-            <!-- 下部ボタン -->
-            <div class="button-group">
-                <a th:href="@{/signup}" class="btn btn-back">‹ 戻る</a>
-                <button type="button" id="openConfirmBtn" class="btn btn-complete">✓ 登録完了</button>
+            <!-- 戻る・登録完了ボタン -->
+            <div class="action-buttons">
+                <a th:href="@{/signup}" class="btn-action btn-back">‹ 戻る</a>
+                <button type="button" id="openConfirmBtn" class="btn-action btn-submit">登録完了</button>
             </div>
         </form>
     </div>
@@ -138,188 +137,16 @@
     <div id="confirmModal" class="modal-overlay" style="display: none;">
         <div class="modal-card">
             <h2 class="modal-title">設定内容の確認</h2>
-            <p class="modal-desc">以下の紐づけ設定で登録を完了し、メイン画面へ移動します。</p>
+            <p class="modal-desc">以下の内容で登録を完了します。</p>
             
             <div class="confirm-list" id="modalConfirmList"></div>
 
-            <div class="button-group">
-                <button type="button" id="closeModalBtn" class="btn btn-back">修正する</button>
-                <button type="button" id="finalSubmitBtn" class="btn btn-complete">メイン画面へ進む</button>
+            <div class="action-buttons">
+                <button type="button" id="closeModalBtn" class="btn-action btn-back">修正する</button>
+                <button type="button" id="finalSubmitBtn" class="btn-action btn-submit">完了して始める</button>
             </div>
         </div>
     </div>
-
-    <script>
-        // 紐づけ履歴を保持する配列 [{ name: 'カレンダー', color: '#3B82F6', type: 'SCHEDULE' }, ...]
-        let linkedPairs = [];
-
-        const typeLabels = {
-            SCHEDULE: '予定',
-            INCOME: '収入',
-            EXPENSE: '支出'
-        };
-
-        // ① ビュー・ジャンル追加処理
-        const openAddViewBtn = document.getElementById('openAddViewBtn');
-        const addViewBox = document.getElementById('addViewBox');
-        const newViewInput = document.getElementById('newViewInput');
-        const confirmAddViewBtn = document.getElementById('confirmAddViewBtn');
-        const viewChipGroup = document.getElementById('viewChipGroup');
-        let viewCounter = 1;
-
-        openAddViewBtn.addEventListener('click', () => {
-            addViewBox.style.display = addViewBox.style.display === 'none' ? 'flex' : 'none';
-            if (addViewBox.style.display === 'flex') newViewInput.focus();
-        });
-
-        confirmAddViewBtn.addEventListener('click', () => {
-            const val = newViewInput.value.trim();
-            if (!val) return;
-
-            const id = 'view-custom-' + viewCounter++;
-            const radio = document.createElement('input');
-            radio.type = 'radio';
-            radio.id = id;
-            radio.name = 'selectedView';
-            radio.value = val;
-            radio.className = 'chip-radio';
-            radio.checked = true;
-
-            const label = document.createElement('label');
-            label.htmlFor = id;
-            label.className = 'chip-label';
-            label.textContent = val;
-
-            viewChipGroup.insertBefore(radio, openAddViewBtn);
-            viewChipGroup.insertBefore(label, openAddViewBtn);
-
-            newViewInput.value = '';
-            addViewBox.style.display = 'none';
-        });
-
-        // ② テーマカラー追加処理
-        const customColorInput = document.getElementById('customColorInput');
-        const colorPickerGroup = document.getElementById('colorPickerGroup');
-        const colorAddBtn = document.querySelector('.color-add-btn');
-        let colorCounter = 1;
-
-        customColorInput.addEventListener('change', (e) => {
-            const hex = e.target.value.toUpperCase();
-            const id = 'color-custom-' + colorCounter++;
-
-            const radio = document.createElement('input');
-            radio.type = 'radio';
-            radio.id = id;
-            radio.name = 'selectedColor';
-            radio.value = hex;
-            radio.className = 'color-radio';
-            radio.checked = true;
-
-            const label = document.createElement('label');
-            label.htmlFor = id;
-            label.className = 'color-circle';
-            label.style.backgroundColor = hex;
-
-            colorPickerGroup.insertBefore(radio, colorAddBtn);
-            colorPickerGroup.insertBefore(label, colorAddBtn);
-        });
-
-        // ③ InitialSettingsForm.categories[index] にバインドする履歴描画処理
-        const linkPairBtn = document.getElementById('linkPairBtn');
-        const linkedHistoryList = document.getElementById('linkedHistoryList');
-        const historyCount = document.getElementById('historyCount');
-
-        function renderHistory() {
-            linkedHistoryList.innerHTML = '';
-            historyCount.textContent = linkedPairs.length + '件';
-
-            if (linkedPairs.length === 0) {
-                linkedHistoryList.innerHTML = '<div class="history-empty">まだ紐づけがありません。上のボタンから追加してください。</div>';
-                return;
-            }
-
-            linkedPairs.forEach((item, index) => {
-                const row = document.createElement('div');
-                row.className = 'history-item';
-                row.innerHTML = `
-                    <div class="history-info">
-                        <span class="preview-dot" style="background-color: ${item.color};"></span>
-                        <span class="history-badge">${typeLabels[item.type] || item.type}</span>
-                        <span class="history-name">${item.name}</span>
-                        <span class="history-code">${item.color}</span>
-                    </div>
-                    <button type="button" class="history-remove" data-index="${index}" title="削除">×</button>
-                    <input type="hidden" name="categories[${index}].name" value="${item.name}">
-                    <input type="hidden" name="categories[${index}].color" value="${item.color}">
-                    <input type="hidden" name="categories[${index}].type" value="${item.type}">
-                `;
-                linkedHistoryList.appendChild(row);
-            });
-
-            document.querySelectorAll('.history-remove').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const idx = Number(e.target.dataset.index);
-                    linkedPairs.splice(idx, 1);
-                    renderHistory();
-                });
-            });
-        }
-
-        linkPairBtn.addEventListener('click', () => {
-            const name = document.querySelector('input[name="selectedView"]:checked')?.value;
-            const color = document.querySelector('input[name="selectedColor"]:checked')?.value;
-            const type = document.querySelector('input[name="selectedType"]:checked')?.value || 'SCHEDULE';
-            if (!name || !color) return;
-
-            const existingIndex = linkedPairs.findIndex(p => p.name === name && p.type === type);
-            if (existingIndex >= 0) {
-                linkedPairs[existingIndex].color = color;
-            } else {
-                linkedPairs.push({ name, color, type });
-            }
-            renderHistory();
-        });
-
-        // ④ 確認モーダル表示とフォーム送信
-        const settingsForm = document.getElementById('settingsForm');
-        const openConfirmBtn = document.getElementById('openConfirmBtn');
-        const confirmModal = document.getElementById('confirmModal');
-        const closeModalBtn = document.getElementById('closeModalBtn');
-        const finalSubmitBtn = document.getElementById('finalSubmitBtn');
-        const modalConfirmList = document.getElementById('modalConfirmList');
-
-        openConfirmBtn.addEventListener('click', () => {
-            if (!settingsForm.reportValidity()) return;
-
-            // 1件も履歴に追加していない場合は、現在選択中の1件を自動登録して @NotEmpty を満たす
-            if (linkedPairs.length === 0) {
-                const name = document.querySelector('input[name="selectedView"]:checked')?.value || 'カレンダー';
-                const color = document.querySelector('input[name="selectedColor"]:checked')?.value || '#3B82F6';
-                const type = document.querySelector('input[name="selectedType"]:checked')?.value || 'SCHEDULE';
-                linkedPairs.push({ name, color, type });
-                renderHistory();
-            }
-
-            modalConfirmList.innerHTML = linkedPairs.map(item => `
-                <div class="confirm-item">
-                    <span class="confirm-key">[${typeLabels[item.type]}] ${item.name}</span>
-                    <span class="confirm-val">
-                        <span class="preview-dot" style="background-color: ${item.color};"></span>
-                        <span>${item.color}</span>
-                    </span>
-                </div>
-            `).join('');
-
-            confirmModal.style.display = 'flex';
-        });
-
-        closeModalBtn.addEventListener('click', () => {
-            confirmModal.style.display = 'none';
-        });
-
-        finalSubmitBtn.addEventListener('click', () => {
-            settingsForm.submit();
-        });
-    </script>
+<link rel="stylesheet" th:href="@{/js/initial-settings.js}">
 </body>
 </html>
