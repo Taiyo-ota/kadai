@@ -30,7 +30,8 @@
 		<main class="main-container">
 			<section class="filter-tabs">
 				<button type="button" class="tab-btn active" data-filter="ALL" onclick="filterItems('ALL')">すべて</button>
-				<button type="button" class="tab-btn" data-filter="SCHEDULE" onclick="filterItems('SCHEDULE')">予定</button>
+				<button type="button" class="tab-btn" data-filter="SCHEDULE"
+					onclick="filterItems('SCHEDULE')">予定</button>
 				<button type="button" class="tab-btn" data-filter="FINANCE" onclick="filterItems('FINANCE')">収支</button>
 			</section>
 
@@ -46,33 +47,101 @@
 			</section>
 
 			<section class="list-area">
-			<h3>登録済みの収支</h3>
-			<ul id="finance-list" class="item-list">
-				<li th:each="item : ${finances}" class="finance-item" th:data-date="${item.date}" th:data-type="${item.type}" th:data-amount="${item.amount}">
-					<!-- 左側：日付・カテゴリ・メモ -->
-					<div class="item-info">
-						<span class="item-date" th:text="${#strings.substring(item.date, 5)}"></span>
-						<strong class="item-title" th:text="${item.category}"></strong>
-						<span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}" th:text="${item.memo}"></span>
+				<!-- 選択した日付の表示 -->
+				<div class="selected-date-header">
+
+					<div class="selected-date-info">
+						<span class="selected-date-label">選択中の日付</span>
+
+						<h3 id="selected-date-title">
+							日付を選択すると、その日の予定・収支を表示します
+						</h3>
+
+						<p>この日の予定・収支を表示しています</p>
 					</div>
 
-					<!-- 右側：金額 ＋ 編集・削除ボタン -->
-					<div class="item-right">
-						<span class="item-amount"
-							  th:classappend="${item.type == 'INCOME' ? 'income' : 'expense'}"
-							  th:text="(${item.type == 'INCOME' ? '+' : '-'}) + '¥' + ${#numbers.formatInteger(item.amount, 1, 'COMMA')}">
-						</span>
-						<div class="item-actions">
-							<a th:href="@{/income-expense/edit/{id}(id=${item.id})}" class="btn-edit">編集</a>
-							<form th:action="@{/income-expense/delete/{id}(id=${item.id})}" method="post">
-								<button type="submit" class="btn-delete">削除</button>
-							</form>
-						</div>
+					<div class="selected-date-actions">
+						<a id="add-schedule-for-date" class="selected-date-add" href="/schedule/new"
+							style="display: none;">
+							<span>＋</span> この日に予定を追加
+						</a>
+
+						<button id="clear-date-filter" class="selected-date-clear" type="button" style="display: none;">
+							全件表示に戻す
+						</button>
 					</div>
-				</li>
-				<li class="empty-msg" th:if="${#lists.isEmpty(finances)}">収支はまだ登録されていません。</li>
-			</ul>
-		</section>
+
+				</div>
+
+
+				<!-- 登録済みの予定 -->
+				<h3>登録済みの予定</h3>
+				<ul id="schedule-list" class="item-list">
+					<li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}">
+
+						<!-- 左側：日付・タイトル・メモ -->
+						<div class="item-info">
+							<span class="item-date" th:text="${#temporals.format(item.date, 'MM-dd')}">
+							</span>
+
+							<strong class="item-title" th:text="${item.title}">
+							</strong>
+
+							<span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}"
+								th:text="${item.memo}">
+							</span>
+						</div>
+
+						<!-- 右側：編集・削除ボタン -->
+						<div class="item-right">
+							<div class="item-actions">
+								<a th:href="@{/schedule/edit/{id}(id=${item.id})}" class="btn-edit">
+									編集
+								</a>
+
+								<form th:action="@{/schedule/delete/{id}(id=${item.id})}" method="post">
+									<button type="submit" class="btn-delete">
+										削除
+									</button>
+								</form>
+							</div>
+						</div>
+					</li>
+
+					<li class="empty-msg" th:if="${#lists.isEmpty(schedules)}">
+						予定はまだ登録されていません。
+					</li>
+				</ul>
+
+
+				<h3>登録済みの収支</h3>
+				<ul id="finance-list" class="item-list">
+					<li th:each="item : ${finances}" class="finance-item" th:data-date="${item.date}"
+						th:data-type="${item.type}" th:data-amount="${item.amount}">
+						<!-- 左側：日付・カテゴリ・メモ -->
+						<div class="item-info">
+							<span class="item-date" th:text="${#strings.substring(item.date, 5)}"></span>
+							<strong class="item-title" th:text="${item.category}"></strong>
+							<span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}"
+								th:text="${item.memo}"></span>
+						</div>
+
+						<!-- 右側：金額 ＋ 編集・削除ボタン -->
+						<div class="item-right">
+							<span class="item-amount" th:classappend="${item.type == 'INCOME' ? 'income' : 'expense'}"
+								th:text="(${item.type == 'INCOME' ? '+' : '-'}) + '¥' + ${#numbers.formatInteger(item.amount, 1, 'COMMA')}">
+							</span>
+							<div class="item-actions">
+								<a th:href="@{/income-expense/edit/{id}(id=${item.id})}" class="btn-edit">編集</a>
+								<form th:action="@{/income-expense/delete/{id}(id=${item.id})}" method="post">
+									<button type="submit" class="btn-delete">削除</button>
+								</form>
+							</div>
+						</div>
+					</li>
+					<li class="empty-msg" th:if="${#lists.isEmpty(finances)}">収支はまだ登録されていません。</li>
+				</ul>
+			</section>
 		</main>
 
 		<!-- 右側サイドバー（PCでは右に表示、スマホではハンバーガーメニューの中身になる） -->

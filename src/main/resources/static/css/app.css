@@ -1,16 +1,28 @@
-/* 全体 */
+/* =========================
+   全体
+========================= */
+
 * {
 	box-sizing: border-box;
 }
 
+html,
 body {
+	width: 100%;
+	max-width: 100%;
 	margin: 0;
-	font-family: "Meiryo", sans-serif;
-	background: #f4f7fb;
-	color: #333;
 }
 
-/* ヘッダー */
+body {
+	font-family: "Meiryo", sans-serif;
+	background: #f3f6fc;
+	color: #263248;
+}
+
+/* =========================
+   ヘッダー
+========================= */
+
 header {
 	background: #4169e1;
 	color: white;
@@ -22,7 +34,10 @@ header h1 {
 	font-size: 24px;
 }
 
-/* ナビゲーション */
+/* =========================
+   ナビゲーション
+========================= */
+
 nav {
 	display: flex;
 	flex-wrap: wrap;
@@ -40,15 +55,23 @@ nav a:hover {
 	text-decoration: underline;
 }
 
-/* メイン */
+/* =========================
+   メイン
+========================= */
+
 main {
-	max-width: 1200px;
-	margin: 30px auto;
-	padding: 0 15px;
+	width: 100%;
+	max-width: 900px;
+	margin: 45px auto;
+	padding: 0 20px;
 }
 
-/* カード */
+/* =========================
+   カード
+========================= */
+
 .card {
+	width: 100%;
 	background: white;
 	padding: 24px;
 	margin-bottom: 24px;
@@ -60,14 +83,34 @@ main {
 	margin-top: 0;
 }
 
-/* 収支 */
+/* 入力画面のカード */
+
+main .card {
+	background: #ffffff;
+	padding: 40px;
+	border-radius: 18px;
+	box-shadow: 0 8px 30px rgba(30, 60, 120, 0.08);
+}
+
+main .card h2 {
+	font-size: 25px;
+	margin-bottom: 30px;
+	padding-bottom: 15px;
+	border-bottom: 2px solid #edf1f7;
+}
+
+/* =========================
+   収支
+========================= */
+
 .summary {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 15px;
 }
 
 .summary-item {
+	min-width: 0;
 	background: #edf2ff;
 	padding: 20px;
 	border-radius: 10px;
@@ -85,7 +128,10 @@ main {
 	margin: 0;
 }
 
-/* カレンダー操作 */
+/* =========================
+   カレンダー操作
+========================= */
+
 .calendar-controls {
 	display: flex;
 	justify-content: space-between;
@@ -99,7 +145,10 @@ main {
 	text-align: center;
 }
 
-/* ボタン */
+/* =========================
+   ボタン
+========================= */
+
 button {
 	padding: 10px 16px;
 	background: #4169e1;
@@ -113,7 +162,10 @@ button:hover {
 	background: #3154bd;
 }
 
-/* カレンダー */
+/* =========================
+   カレンダー
+========================= */
+
 .calendar-grid {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -121,8 +173,10 @@ button:hover {
 	width: 100%;
 }
 
-/* 日付 */
-.calendar-day {
+/* 日付セル */
+
+.calendar-day,
+.calendar-cell {
 	min-width: 0;
 	min-height: 100px;
 	padding: 8px;
@@ -133,7 +187,9 @@ button:hover {
 }
 
 /* 曜日 */
-.calendar-day.heading {
+
+.calendar-day.heading,
+.calendar-cell.heading {
 	min-height: auto;
 	padding: 12px 4px;
 	text-align: center;
@@ -142,26 +198,45 @@ button:hover {
 }
 
 /* 日曜日 */
-.calendar-day.heading:first-child {
+
+.calendar-day.heading:first-child,
+.calendar-cell.heading:first-child {
 	color: #e53935;
 }
 
 /* 土曜日 */
-.calendar-day.heading:nth-child(7) {
+
+.calendar-day.heading:nth-child(7),
+.calendar-cell.heading:nth-child(7) {
 	color: #1976d2;
 }
 
 /* 今日 */
-.calendar-day.today {
+
+.calendar-day.today,
+.calendar-cell.today {
 	background: #fff3cd;
 	border: 2px solid #ffc107;
 	font-weight: bold;
 }
 
-/* 入力画面 */
+/* 日付クリック */
+
+.calendar-cell:not(.empty) {
+	cursor: pointer;
+}
+
+.calendar-cell:not(.empty):hover {
+	background-color: #e8efff;
+}
+
+/* =========================
+   入力フォーム
+========================= */
+
 .form-row {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 16px;
 }
 
@@ -170,15 +245,113 @@ button:hover {
 	font-size: 12px;
 }
 
+/* フォーム全体 */
+
+main .card form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* 各入力項目 */
+
+main .card form>div {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+/* 項目名 */
+
+main .card label {
+	font-weight: 600;
+	font-size: 14px;
+	color: #34415b;
+}
+
+/* 入力欄 */
+
+main .card input,
+main .card select,
+main .card textarea {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	padding: 12px 14px;
+	border: 1px solid #d7deeb;
+	border-radius: 10px;
+	background: #fff;
+	font-size: 15px;
+	transition: 0.2s;
+}
+
+/* 入力中 */
+
+main .card input:focus,
+main .card select:focus,
+main .card textarea:focus {
+	outline: none;
+	border-color: #4169e1;
+	box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
+}
+
+/* メモ欄 */
+
+main .card textarea {
+	min-height: 110px;
+	resize: vertical;
+}
+
+/* 色選択 */
+
 input[type="color"] {
 	width: 70px;
 	height: 42px;
 	padding: 3px;
 }
 
-/* 予定一覧 */
+main .card input[type="color"] {
+	height: 48px;
+	padding: 5px;
+	cursor: pointer;
+}
+
+/* 登録ボタン */
+
+main .card button[type="submit"] {
+	background: #4169e1;
+	color: white;
+	border: none;
+	border-radius: 10px;
+	padding: 14px 25px;
+	font-size: 16px;
+	font-weight: bold;
+	cursor: pointer;
+	transition: 0.2s;
+}
+
+main .card button[type="submit"]:hover {
+	background: #3155c6;
+	transform: translateY(-2px);
+}
+
+/* 戻るリンク */
+
+main .card form a {
+	color: #4169e1;
+	text-decoration: none;
+	align-self: center;
+	font-weight: 600;
+}
+
+/* =========================
+   予定一覧
+========================= */
+
 .table-scroll {
 	width: 100%;
+	max-width: 100%;
 	overflow-x: auto;
 }
 
@@ -204,6 +377,7 @@ tr:hover {
 }
 
 /* ジャンル選択 */
+
 select {
 	padding: 8px;
 	border: 1px solid #ccc;
@@ -211,6 +385,7 @@ select {
 }
 
 /* インラインフォーム */
+
 .inline-form {
 	display: inline;
 }
@@ -219,194 +394,236 @@ select {
 	margin: 4px 0;
 }
 
-/* スマートフォン対応 */
-@media (max-width: 600px) {
+/* =========================
+   スマートフォン対応
+========================= */
+
+@media screen and (max-width: 600px) {
+
+	/* 画面全体 */
+
+	html,
+	body {
+		width: 100%;
+		max-width: 100%;
+		overflow-x: hidden;
+	}
+
+	/* ヘッダー */
+
+	header {
+		padding: 16px;
+	}
 
 	header h1 {
 		font-size: 20px;
+		overflow-wrap: anywhere;
 	}
 
-	.summary {
-		grid-template-columns: 1fr;
+	/* ナビゲーション */
+
+	nav {
+		flex-wrap: wrap;
+		gap: 12px;
 	}
 
-	.card {
-		padding: 12px;
+	nav a {
+		font-size: 14px;
 	}
 
-	.calendar-day {
-		min-height: 55px;
-		padding: 5px 2px;
-		font-size: 12px;
-	}
+	/* メイン */
 
-	.calendar-controls h2 {
-		font-size: 18px;
-	}
-
-	.calendar-controls button {
-		padding: 8px;
-		font-size: 12px;
-	}
-
-	.form-row {
-		grid-template-columns: 1fr;
-	}
-}
-
-/* =========================
-   予定登録画面
-========================= */
-
-body {
-	background: #f3f6fc;
-	color: #263248;
-	font-family: "Segoe UI", "Yu Gothic", sans-serif;
-}
-
-/* 入力画面全体 */
-main {
-	max-width: 900px;
-	margin: 45px auto;
-	padding: 0 20px;
-}
-
-/* 白いカード */
-main .card {
-	background: #ffffff;
-	padding: 40px;
-	border-radius: 18px;
-	box-shadow: 0 8px 30px rgba(30, 60, 120, 0.08);
-}
-
-/* 見出し */
-main .card h2 {
-	font-size: 25px;
-	margin-bottom: 30px;
-	padding-bottom: 15px;
-	border-bottom: 2px solid #edf1f7;
-}
-
-/* 入力フォーム */
-main .card form {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 22px;
-}
-
-/* 各入力項目 */
-main .card form>div {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	min-width: 0;
-}
-
-/* 項目名 */
-main .card label {
-	font-weight: 600;
-	font-size: 14px;
-	color: #34415b;
-}
-
-/* 入力欄 */
-main .card input,
-main .card select,
-main .card textarea {
-	box-sizing: border-box;
-	width: 100%;
-	min-width: 0;
-	padding: 12px 14px;
-	border: 1px solid #d7deeb;
-	border-radius: 10px;
-	background: #fff;
-	font-size: 15px;
-	transition: 0.2s;
-}
-
-/* 入力中 */
-main .card input:focus,
-main .card select:focus,
-main .card textarea:focus {
-	outline: none;
-	border-color: #4169e1;
-	box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
-}
-
-/* メモ欄 */
-main .card textarea {
-	min-height: 110px;
-	resize: vertical;
-}
-
-/* 色選択 */
-main .card input[type="color"] {
-	height: 48px;
-	padding: 5px;
-	cursor: pointer;
-}
-
-/* 登録ボタン */
-main .card button[type="submit"] {
-	background: #4169e1;
-	color: white;
-	border: none;
-	border-radius: 10px;
-	padding: 14px 25px;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-	transition: 0.2s;
-}
-
-main .card button[type="submit"]:hover {
-	background: #3155c6;
-	transform: translateY(-2px);
-}
-
-/* 戻るリンク */
-main .card form a {
-	color: #4169e1;
-	text-decoration: none;
-	align-self: center;
-	font-weight: 600;
-}
-
-/* スマホ対応 */
-@media (max-width: 650px) {
 	main {
+		width: 100%;
+		max-width: 100%;
 		margin: 20px auto;
 		padding: 0 12px;
+	}
+
+	/* カード */
+
+	.card {
+		width: 100%;
+		min-width: 0;
+		padding: 12px;
 	}
 
 	main .card {
 		padding: 24px 18px;
 	}
 
+	main .card h2 {
+		font-size: 21px;
+		margin-bottom: 20px;
+	}
+
+	/* 収支 */
+
+	.summary {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+		width: 100%;
+	}
+
+	.summary-item {
+		min-width: 0;
+		padding: 16px;
+	}
+
+	.summary-item p {
+		font-size: 22px;
+	}
+
+	/* カレンダー操作 */
+
+	.calendar-controls {
+		gap: 4px;
+		margin-bottom: 12px;
+	}
+
+	.calendar-controls h2 {
+		font-size: 16px;
+	}
+
+	.calendar-controls button {
+		padding: 8px 6px;
+		font-size: 11px;
+		white-space: nowrap;
+	}
+
+	/* カレンダー */
+
+	.calendar-grid {
+		width: 100%;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 2px;
+	}
+
+	.calendar-day,
+	.calendar-cell {
+		min-width: 0;
+		min-height: 55px;
+		padding: 5px 2px;
+		font-size: 11px;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	.calendar-day.heading,
+	.calendar-cell.heading {
+		min-height: auto;
+		padding: 8px 1px;
+		font-size: 11px;
+	}
+
+	/* 入力フォーム */
+
+	.form-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	main .card form {
-		grid-template-columns: 1fr;
+		width: 100%;
+		min-width: 0;
+	}
+
+	main .card form>div {
+		width: 100%;
+		min-width: 0;
+	}
+
+	main .card input,
+	main .card select,
+	main .card textarea {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		font-size: 16px;
+	}
+
+	main .card button[type="submit"] {
+		width: 100%;
+	}
+
+	/* 予定一覧 */
+
+	.table-scroll {
+		width: 100%;
+		max-width: 100%;
+		overflow-x: hidden;
+	}
+
+	table {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	th,
+	td {
+		padding: 6px 3px;
+		font-size: 12px;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	/* 予定一覧カード */
+
+	.schedule-container {
+		width: 100%;
+		max-width: 100%;
+		padding: 12px;
+	}
+
+	.schedule-card {
+		width: 100%;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.schedule-actions {
+		flex-wrap: wrap;
+	}
+
+	/* ボタン */
+
+	button {
+		max-width: 100%;
 	}
 }
-/* 予定登録フォームの配置を修正 */
 
-/* フォーム全体は縦並び */
-main .card form {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
+/* =========================
+   小さいスマートフォン対応
+========================= */
 
-/* 各項目を縦並び */
-main .card form > div {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+@media screen and (max-width: 380px) {
 
-/* 入力欄の幅 */
-main .card form input,
-main .card form select,
-main .card form textarea {
-    width: 100%;
-    box-sizing: border-box;
+	header h1 {
+		font-size: 18px;
+	}
+
+	nav {
+		gap: 8px;
+	}
+
+	nav a {
+		font-size: 13px;
+	}
+
+	main {
+		padding: 0 8px;
+	}
+
+	.calendar-day,
+	.calendar-cell {
+		padding: 4px 1px;
+		font-size: 10px;
+	}
+
+	.calendar-controls h2 {
+		font-size: 14px;
+	}
+
+	.summary-item p {
+		font-size: 20px;
+	}
 }
