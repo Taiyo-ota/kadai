@@ -1,3 +1,4 @@
+
 package com.example.calendar.controller;
 
 import org.springframework.stereotype.Controller;
@@ -62,6 +63,21 @@ public class ScheduleController {
 			return "schedule-form";
 		}
 
+<<<<<<< HEAD
+=======
+		// 入力フォームを用意する
+		CalendarForm form = new CalendarForm();
+
+		// カレンダーから日付が指定された場合は開始日・終了日の初期値に設定する
+		form.setDate(date);
+		form.setEndDate(date);
+
+		model.addAttribute("scheduleForm", form);
+
+		return "schedule-form";
+	}
+
+>>>>>>> branch 'main' of https://github.com/Taiyo-ota/kadai.git
 	// 予定を登録・更新する
 	@PostMapping("/save")
 	public String saveSchedule(
@@ -80,7 +96,7 @@ public class ScheduleController {
 		// 編集の場合は既存の予定を取得する
 		if (form.getId() != null) {
 
-			// 【訂正】自分の予定だけを取得する（editScheduleとメソッド名を統一）
+			// 自分の予定だけを取得する
 			calendar = calendarService.findByIdAndUserId(
 					form.getId(), userId);
 
@@ -96,12 +112,12 @@ public class ScheduleController {
 
 			// ログイン中のユーザーIDを設定する
 			calendar.setUserId(userId);
-
 		}
 
 		// 入力内容を予定情報に設定する
 		calendar.setTitle(form.getTitle());
 		calendar.setDate(form.getDate());
+		calendar.setEndDate(form.getEndDate());
 		calendar.setStartTime(form.getStartTime());
 		calendar.setEndTime(form.getEndTime());
 		calendar.setGenre(form.getGenre());
@@ -140,6 +156,7 @@ public class ScheduleController {
 		form.setId(calendar.getId());
 		form.setTitle(calendar.getTitle());
 		form.setDate(calendar.getDate());
+		form.setEndDate(calendar.getEndDate());
 		form.setStartTime(calendar.getStartTime());
 		form.setEndTime(calendar.getEndTime());
 		form.setGenre(calendar.getGenre());

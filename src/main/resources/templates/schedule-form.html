@@ -138,15 +138,29 @@
 					<label for="title">
 						予定名 <span class="required">必須</span>
 					</label>
+
 					<input id="title" type="text" th:field="*{title}" maxlength="100" placeholder="例：学校の授業" required>
 				</div>
 
+				<!-- 開始日 -->
 				<div class="form-group">
 					<label for="date">
-						日付 <span class="required">必須</span>
+						開始日 <span class="required">必須</span>
 					</label>
+
 					<input id="date" type="date" name="date"
 						th:value="${scheduleForm.date != null ? #temporals.format(scheduleForm.date, 'yyyy-MM-dd') : ''}"
+						required>
+				</div>
+
+				<!-- 終了日 -->
+				<div class="form-group">
+					<label for="endDate">
+						終了日 <span class="required">必須</span>
+					</label>
+
+					<input id="endDate" type="date" name="endDate"
+						th:value="${scheduleForm.endDate != null ? #temporals.format(scheduleForm.endDate, 'yyyy-MM-dd') : (scheduleForm.date != null ? #temporals.format(scheduleForm.date, 'yyyy-MM-dd') : '')}"
 						required>
 				</div>
 
@@ -162,6 +176,7 @@
 
 				<div class="form-group">
 					<label for="genre">ジャンル</label>
+
 					<select id="genre" th:field="*{genre}">
 						<option value="">選択してください</option>
 						<option value="学校">学校</option>
@@ -173,8 +188,8 @@
 
 				<div class="form-group full-width">
 					<label for="memo">メモ</label>
-					<textarea id="memo" th:field="*{memo}" maxlength="500" placeholder="予定の詳細を入力">
-                    </textarea>
+
+					<textarea id="memo" th:field="*{memo}" maxlength="500" placeholder="予定の詳細を入力"></textarea>
 				</div>
 
 				<div class="form-actions">
@@ -188,9 +203,44 @@
 				</div>
 
 			</form>
-
 		</section>
 	</main>
+
+	<script>
+		// 開始日と終了日の入力チェック
+		const startDateInput = document.getElementById("date");
+		const endDateInput = document.getElementById("endDate");
+
+		// 開始日を変更したとき、終了日の最小値を更新する
+		startDateInput.addEventListener("change", function () {
+
+			endDateInput.min = startDateInput.value;
+
+			// 終了日が開始日より前の場合は、終了日を開始日に合わせる
+			if (endDateInput.value && endDateInput.value < startDateInput.value) {
+				endDateInput.value = startDateInput.value;
+			}
+
+			// 終了日が未入力の場合も開始日を設定する
+			if (!endDateInput.value) {
+				endDateInput.value = startDateInput.value;
+			}
+		});
+
+		// 初期表示時にも最小値を設定する
+		if (startDateInput.value) {
+			endDateInput.min = startDateInput.value;
+		}
+
+		// フォーム送信時のチェック
+		document.getElementById("scheduleForm").addEventListener("submit", function (event) {
+
+			if (endDateInput.value < startDateInput.value) {
+				alert("終了日は開始日以降の日付を選択してください。");
+				event.preventDefault();
+			}
+		});
+	</script>
 
 	<script th:src="@{/js/schedule-form.js}"></script>
 
