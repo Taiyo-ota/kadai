@@ -4,9 +4,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-// ※ InitialSettingsForm の実際のパッケージ名に合わせて調整してください
-import com.example.calendar.form.InitialSettingsForm;
 import com.example.calendar.service.CalendarService;
+import com.example.calendar.service.CategoryService;
 import com.example.calendar.service.FinanceService;
 
 import jakarta.servlet.http.HttpSession;
@@ -21,6 +20,9 @@ public class CalendarController {
 
 	// 収支情報を操作するService
 	private final FinanceService financeService;
+
+	// カテゴリー情報を操作するService
+	private final CategoryService categoryService;
 
 	// メイン画面を表示する
 	@GetMapping("/main")
@@ -42,24 +44,11 @@ public class CalendarController {
 		model.addAttribute("finances",
 				financeService.findByUserId(userId));
 
+		// ログイン中のユーザーのカテゴリー一覧を取得する
+		model.addAttribute("categories",
+				categoryService.findByUserId(userId));
+
 		// メイン画面を表示する
 		return "main";
-	}
-
-	// 設定画面（ジャンル・色の設定）を表示する
-	@GetMapping("/settings")
-	public String showSettings(Model model, HttpSession session) {
-
-		// ログイン中のユーザーIDを取得する
-		String userId = (String) session.getAttribute("userId");
-
-		// ログインしていない場合はログイン画面へ移動する
-		if (userId == null) {
-			return "redirect:/login";
-		}
-
-		// initial-settings.html で ${initialSettingsForm} を使っているため、空のフォームを渡す
-		model.addAttribute("initialSettingsForm", new InitialSettingsForm());
-		return "initial-settings";
 	}
 }

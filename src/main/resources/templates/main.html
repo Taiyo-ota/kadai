@@ -1,112 +1,139 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ja">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>カレンダー＆家計簿 - メイン画面</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>カレンダー＆家計簿 - メイン画面</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
-    <header class="app-header">
-        <h1 class="app-title">カレンダー＆家計簿</h1>
-        <button type="button" id="menu-toggle" class="hamburger-btn" aria-label="メニューを開く"><span></span><span></span><span></span></button>
-    </header>
-    <div id="menu-overlay" class="menu-overlay"></div>
-    <div class="layout-wrapper">
-        <main class="main-container">
-            <section class="filter-tabs">
-                <button type="button" class="tab-btn active" data-filter="ALL" onclick="filterItems('ALL')">すべて</button>
-                <button type="button" class="tab-btn" data-filter="SCHEDULE" onclick="filterItems('SCHEDULE')">予定</button>
-                <button type="button" class="tab-btn" data-filter="FINANCE" onclick="filterItems('FINANCE')">収支</button>
-            </section>
-            <section class="calendar-area">
-                <div class="calendar-header">
-                    <h2 id="current-month"></h2>
-                    <div><button type="button" id="prev-month">&lt;</button><button type="button" id="next-month">&gt;</button></div>
-                </div>
-                <div id="calendar-grid" class="calendar-grid"></div>
-            </section>
-            <section class="list-area">
-                <div class="selected-date-header">
-                    <div class="selected-date-info">
-                        <span class="selected-date-label">選択中の日付</span>
-                        <h3 id="selected-date-title">日付を選択すると、その日の予定・収支を表示します</h3>
-                        <p>この日の予定・収支を表示しています</p>
-                    </div>
-                    <div class="selected-date-actions">
-                        <a id="add-schedule-for-date" class="selected-date-add" href="/schedule/new" style="display: none;"><span>＋</span> この日に予定を追加</a>
-                        <button id="clear-date-filter" class="selected-date-clear" type="button" style="display: none;">全件表示に戻す</button>
-                    </div>
-                </div>
-                <h3>登録済みの予定</h3>
-                <ul id="schedule-list" class="item-list">
-                    <li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}" th:data-end-date="${item.endDate}">
-                        <div class="item-info">
-                            <span class="item-date" th:text="${#temporals.format(item.date, 'MM-dd')}"></span>
-                            <strong class="item-title" th:text="${item.title}"></strong>
-                            <span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}" th:text="${item.memo}"></span>
-                        </div>
-                        <div class="item-right">
-                            <div class="item-actions">
-                                <a th:href="@{/schedule/edit/{id}(id=${item.id})}" class="btn-edit">編集</a>
-                                <form th:action="@{/schedule/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-delete">削除</button></form>
-                            </div>
-                        </div>
-                    </li>
-                    <li class="empty-msg" th:if="${#lists.isEmpty(schedules)}">予定はまだ登録されていません。</li>
-                </ul>
-                <h3>登録済みの収支</h3>
-                <ul id="finance-list" class="item-list">
-                    <li th:each="item : ${finances}" class="finance-item" th:data-date="${item.date}" th:data-type="${item.type}" th:data-amount="${item.amount}">
-                        <div class="item-info">
-                            <span class="item-date" th:text="${#strings.substring(item.date, 5)}"></span>
-                            <strong class="item-title" th:text="${item.category}"></strong>
-                            <span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}" th:text="${item.memo}"></span>
-                        </div>
-                        <div class="item-right">
-                            <span class="item-amount" th:classappend="${item.type == 'INCOME' ? 'income' : 'expense'}" th:text="(${item.type == 'INCOME' ? '+' : '-'}) + '¥' + ${#numbers.formatInteger(item.amount, 1, 'COMMA')}"></span>
-                            <div class="item-actions">
-                                <a th:href="@{/income-expense/edit/{id}(id=${item.id})}" class="btn-edit">編集</a>
-                                <form th:action="@{/income-expense/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-delete">削除</button></form>
-                            </div>
-                        </div>
-                    </li>
-                    <li class="empty-msg" th:if="${#lists.isEmpty(finances)}">収支はまだ登録されていません。</li>
-                </ul>
-            </section>
-        </main>
-        <aside id="side-menu" class="side-panel">
-            <button type="button" id="menu-close" class="menu-close-btn" aria-label="閉じる">×</button>
-            <nav class="side-nav">
-                <a th:href="@{/initial-settings}" class="settings-btn">⚙ 設定</a>
-                <!-- ログアウトボタン -->
-                <form th:action="@{/logout}" method="post" class="logout-form">
-                    <button type="submit" class="logout-btn">ログアウト</button>
-                </form>
-            </nav>
-            <section class="chart-section">
-                <h3>今月の収支バランス</h3>
-                <div class="chart-box"><canvas id="summaryChart"></canvas></div>
-                <div class="chart-summary-text">
-                    <p class="income-text">収入：<span id="total-income">¥0</span></p>
-                    <p class="expense-text">支出：<span id="total-expense">¥0</span></p>
-                    <p class="balance-text">差額：<span id="total-balance">¥0</span></p>
-                </div>
-            </section>
-        </aside>
-    </div>
-    <div id="dateActionModal" style="display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center; z-index: 1000;">
-        <div style="background: #ffffff; width: 90%; max-width: 340px; border-radius: 20px; padding: 24px; box-shadow: 0 16px 36px rgba(0,0,0,0.18); text-align: center;">
-            <p style="font-size: 0.85rem; color: #6b7280; font-weight: 700; margin-bottom: 4px;">選択した日付</p>
-            <h3 id="modalSelectedDate" style="font-size: 1.35rem; font-weight: 800; color: #111827; margin-bottom: 20px;">2026-12-08</h3>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <a id="modalAddScheduleBtn" href="/schedule/new" style="display: block; padding: 12px; background: #3b82f6; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none;">＋ 予定を追加する</a>
-                <a id="modalAddFinanceBtn" href="/income-expense/new" style="display: block; padding: 12px; background: #10b981; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none;">＋ 収支を追加する</a>
-                <button type="button" id="closeDateModalBtn" style="margin-top: 6px; padding: 10px; background: #e5e7eb; color: #374151; font-weight: 700; border: none; border-radius: 10px; cursor: pointer;">キャンセル</button>
-            </div>
-        </div>
-    </div>
-    <script th:src="@{/js/main.js}"></script>
+	<header class="app-header">
+		<h1 class="app-title">カレンダー＆家計簿</h1>
+		<button type="button" id="menu-toggle" class="hamburger-btn"
+			aria-label="メニューを開く"><span></span><span></span><span></span></button>
+	</header>
+	<div id="menu-overlay" class="menu-overlay"></div>
+	<div class="layout-wrapper">
+		<main class="main-container">
+			<section class="filter-tabs">
+				<button type="button" class="tab-btn active" data-filter="ALL" onclick="filterItems('ALL')">すべて</button>
+				<button type="button" class="tab-btn" data-filter="SCHEDULE"
+					onclick="filterItems('SCHEDULE')">予定</button>
+				<button type="button" class="tab-btn" data-filter="FINANCE" onclick="filterItems('FINANCE')">収支</button>
+			</section>
+			<section class="calendar-area">
+				<div class="calendar-header">
+					<h2 id="current-month"></h2>
+					<div><button type="button" id="prev-month">&lt;</button><button type="button"
+							id="next-month">&gt;</button></div>
+				</div>
+				<div id="calendar-grid" class="calendar-grid"></div>
+			</section>
+			<section class="list-area">
+				<div class="selected-date-header">
+					<div class="selected-date-info">
+						<span class="selected-date-label">選択中の日付</span>
+						<h3 id="selected-date-title">日付を選択すると、その日の予定・収支を表示します</h3>
+						<p>この日の予定・収支を表示しています</p>
+					</div>
+					<div class="selected-date-actions">
+						<a id="add-schedule-for-date" class="selected-date-add" href="/schedule/new"
+							style="display: none;"><span>＋</span> この日に予定を追加</a>
+						<button id="clear-date-filter" class="selected-date-clear" type="button"
+							style="display: none;">全件表示に戻す</button>
+					</div>
+				</div>
+				<h3>登録済みの予定</h3>
+				<ul id="schedule-list" class="item-list">
+					<li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}"
+						th:data-end-date="${item.endDate}" th:data-category="${item.genre}">
+						<div class="item-info">
+							<span class="item-date" th:text="${#temporals.format(item.date, 'MM-dd')}"></span>
+							<strong class="item-title" th:text="${item.title}"></strong>
+							<span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}"
+								th:text="${item.memo}"></span>
+						</div>
+						<div class="item-right">
+							<div class="item-actions">
+								<a th:href="@{/schedule/edit/{id}(id=${item.id})}" class="btn-edit">編集</a>
+								<form th:action="@{/schedule/delete/{id}(id=${item.id})}" method="post"><button
+										type="submit" class="btn-delete">削除</button></form>
+							</div>
+						</div>
+					</li>
+					<li class="empty-msg" th:if="${#lists.isEmpty(schedules)}">予定はまだ登録されていません。</li>
+				</ul>
+				<h3>登録済みの収支</h3>
+				<ul id="finance-list" class="item-list">
+					<li th:each="item : ${finances}" class="finance-item" th:data-date="${item.date}"
+						th:data-type="${item.type}" th:data-amount="${item.amount}">
+						<div class="item-info">
+							<span class="item-date" th:text="${#strings.substring(item.date, 5)}"></span>
+							<strong class="item-title" th:text="${item.category}"></strong>
+							<span class="item-memo" th:if="${item.memo != null and !#strings.isEmpty(item.memo)}"
+								th:text="${item.memo}"></span>
+						</div>
+						<div class="item-right">
+							<span class="item-amount" th:classappend="${item.type == 'INCOME' ? 'income' : 'expense'}"
+								th:text="(${item.type == 'INCOME' ? '+' : '-'}) + '¥' + ${#numbers.formatInteger(item.amount, 1, 'COMMA')}"></span>
+							<div class="item-actions">
+								<a th:href="@{/income-expense/edit/{id}(id=${item.id})}" class="btn-edit">編集</a>
+								<form th:action="@{/income-expense/delete/{id}(id=${item.id})}" method="post"><button
+										type="submit" class="btn-delete">削除</button></form>
+							</div>
+						</div>
+					</li>
+					<li class="empty-msg" th:if="${#lists.isEmpty(finances)}">収支はまだ登録されていません。</li>
+				</ul>
+			</section>
+		</main>
+		<aside id="side-menu" class="side-panel">
+			<button type="button" id="menu-close" class="menu-close-btn" aria-label="閉じる">×</button>
+			<nav class="side-nav">
+				<a th:href="@{/initial-settings}" class="settings-btn">⚙ 設定</a>
+				<!-- ログアウトボタン -->
+				<form th:action="@{/logout}" method="post" class="logout-form">
+					<button type="submit" class="logout-btn">ログアウト</button>
+				</form>
+			</nav>
+			<section class="chart-section">
+				<h3>今月の収支バランス</h3>
+				<div class="chart-box"><canvas id="summaryChart"></canvas></div>
+				<div class="chart-summary-text">
+					<p class="income-text">収入：<span id="total-income">¥0</span></p>
+					<p class="expense-text">支出：<span id="total-expense">¥0</span></p>
+					<p class="balance-text">差額：<span id="total-balance">¥0</span></p>
+				</div>
+			</section>
+		</aside>
+	</div>
+	<div id="dateActionModal"
+		style="display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center; z-index: 1000;">
+		<div
+			style="background: #ffffff; width: 90%; max-width: 340px; border-radius: 20px; padding: 24px; box-shadow: 0 16px 36px rgba(0,0,0,0.18); text-align: center;">
+			<p style="font-size: 0.85rem; color: #6b7280; font-weight: 700; margin-bottom: 4px;">選択した日付</p>
+			<h3 id="modalSelectedDate"
+				style="font-size: 1.35rem; font-weight: 800; color: #111827; margin-bottom: 20px;">2026-12-08</h3>
+			<div style="display: flex; flex-direction: column; gap: 10px;">
+				<a id="modalAddScheduleBtn" href="/schedule/new"
+					style="display: block; padding: 12px; background: #3b82f6; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none;">＋
+					予定を追加する</a>
+				<a id="modalAddFinanceBtn" href="/income-expense/new"
+					style="display: block; padding: 12px; background: #10b981; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none;">＋
+					収支を追加する</a>
+				<button type="button" id="closeDateModalBtn"
+					style="margin-top: 6px; padding: 10px; background: #e5e7eb; color: #374151; font-weight: 700; border: none; border-radius: 10px; cursor: pointer;">キャンセル</button>
+			</div>
+		</div>
+	</div>
+	<div id="categoryColorMap" style="display: none;">
+		<span th:each="cat : ${categories}" class="cat-color-entry" th:data-type="${cat.type}"
+			th:data-name="${cat.name}" th:data-color="${cat.color}"></span>
+	</div>
+	<script th:src="@{/js/main.js}"></script>
 </body>
+
 </html>

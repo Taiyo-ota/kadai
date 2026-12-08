@@ -1,4 +1,3 @@
-
 package com.example.calendar.controller;
 
 import java.util.Objects;
@@ -78,22 +77,28 @@ public class RegisterController {
 		return "redirect:/initial-settings";
 	}
 
-	// 初期設定画面を表示する
+	// 初期設定（設定）画面を表示する
 	@GetMapping("/initial-settings")
 	public String initialSettings(Model model, HttpSession session) {
 
-		// ユーザー登録が完了しているか確認する
-		if (session.getAttribute("initialSettingsUserId") == null) {
+		// 新規登録直後のID または ログイン中のユーザーID のどちらかを取得する
+		String userId = (String) session.getAttribute("initialSettingsUserId");
+		if (userId == null) {
+			userId = (String) session.getAttribute("userId");
+		}
+
+		// どちらもない場合は新規登録画面へ移動する
+		if (userId == null) {
 			return "redirect:/signup";
 		}
 
 		// 初期設定フォームを用意する
 		model.addAttribute("initialSettingsForm", new InitialSettingsForm());
-
+		model.addAttribute("existingCategories",categoryService.findByUserId(userId));
 		return "initial-settings";
 	}
 
-	// 初期設定完了後はログイン画面へ移動する
+	// 初期設定（設定）完了後の保存処理
 	@PostMapping("/initial-settings")
 	public String initialSettingsComplete(
 			@Validated @ModelAttribute("initialSettingsForm") InitialSettingsForm form,
@@ -101,10 +106,12 @@ public class RegisterController {
 			Model model,
 			HttpSession session) {
 
-		// ユーザー登録が完了しているか確認する
-		String userId = (String) session.getAttribute("initialSettingsUserId");
+		// 新規登録直後のID または ログイン中のユーザーID を取得する
+		String initialUserId = (String) session.getAttribute("initialSettingsUserId");
+		String loginUserId = (String) session.getAttribute("userId");
+		String targetUserId = (initialUserId != null) ? initialUserId : loginUserId;
 
-		if (userId == null) {
+		if (targetUserId == null) {
 			return "redirect:/signup";
 		}
 
@@ -113,26 +120,34 @@ public class RegisterController {
 			return "initial-settings";
 		}
 
-		// 登録したユーザー情報を取得する
-		User user = userService.findByEmail(
-				(String) session.getAttribute("initialSettingsEmail"))
-				.orElse(null);
+		// ユーザー情報を取得する
+		User user = null;
+		String initialEmail = (String) session.getAttribute("initialSettingsEmail");
+		if (initialEmail != null) {
+			user = userService.findByEmail(initialEmail).orElse(null);
+		} else {
+			// ※ログイン時のセッションにメールアドレスも入っている場合はそちらを使用
+			String loginEmail = (String) session.getAttribute("email");
+			if (loginEmail != null) {
+				user = userService.findByEmail(loginEmail).orElse(null);
+			}
+		}
 
-		// ユーザー情報が取得できない場合
-		if (user == null || !user.getId().equals(userId)) {
-			session.removeAttribute("initialSettingsUserId");
-			session.removeAttribute("initialSettingsEmail");
-			return "redirect:/signup";
+		// ユーザー情報が取得できない場合（IDが一致するか確認）
+		if (user == null || !user.getId().equals(targetUserId)) {
+			// Userを最低限のID付きで生成して渡す（findByIdがない場合のフォールバック）
+			user = new User();
+			user.setId(targetUserId);
 		}
 
 		// カテゴリーを登録する
 		categoryService.registerCategories(user, form);
 
-		// 初期設定用のセッション情報を削除する
+		// 初期設定用のセッション情報を削除する（ログイン中の userId は残す）
 		session.removeAttribute("initialSettingsUserId");
 		session.removeAttribute("initialSettingsEmail");
 
-		// ログイン画面へ移動する
+		// メイン画面へ移動する
 		return "redirect:/main";
 	}
 }

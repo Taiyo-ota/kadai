@@ -105,34 +105,69 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * HTML内のリストから予定・収支データを取得
+ * HTML内のリストから予定・収支データを取得（設定されたジャンル色を動的に反映）
  */
 function extractItemsFromDOM() {
 	const data = [];
 
-	// 予定データを取得（開始日〜終了日対応）
+	// ① HTMLの隠し要素から「種類＋ジャンル名 → 色」の対応表を作成
+	const colorMap = {};
+	document.querySelectorAll("#categoryColorMap .cat-color-entry").forEach((el) => {
+		const type = el.dataset.type || "";
+		const name = (el.dataset.name || "").trim();
+		const color = el.dataset.color || "";
+		if (name && color) {
+			colorMap[`${type}:${name}`] = color;
+			if (!colorMap[name]) {
+				colorMap[name] = color;
+			}
+		}
+	});
+
+	// ② 予定データを取得（開始日〜終了日対応）
 	document.querySelectorAll(".schedule-item").forEach((li) => {
 		const strongEl = li.querySelector("strong");
+		const title = strongEl ? strongEl.textContent.trim() : "予定";
+		const categoryName = (li.dataset.category || title).trim();
+
+		const resolvedColor = colorMap[`SCHEDULE:${categoryName}`]
+			|| colorMap[`SCHEDULE:${title}`]
+			|| colorMap[categoryName]
+			|| colorMap[title]
+			|| "#3b82f6";
+
+		li.style.borderLeft = `5px solid ${resolvedColor}`;
+
 		data.push({
 			date: li.dataset.date || "",
 			endDate: li.dataset.endDate || li.dataset.date || "",
-			title: strongEl ? strongEl.textContent.trim() : "予定",
+			title: title,
 			type: "SCHEDULE",
 			amount: 0,
-			color: "#3b82f6"
+			color: resolvedColor
 		});
 	});
 
-	// 収支データを取得
+	// ③ 収支データを取得
 	document.querySelectorAll(".finance-item").forEach((li) => {
 		const strongEl = li.querySelector("strong");
+		const categoryName = strongEl ? strongEl.textContent.trim() : "収支";
+		const itemType = li.dataset.type || "EXPENSE";
+		const defaultColor = itemType === "INCOME" ? "#10b981" : "#ef4444";
+
+		const resolvedColor = colorMap[`${itemType}:${categoryName}`]
+			|| colorMap[categoryName]
+			|| defaultColor;
+
+		li.style.borderLeft = `5px solid ${resolvedColor}`;
+
 		data.push({
 			date: li.dataset.date || "",
 			endDate: li.dataset.date || "",
-			title: strongEl ? strongEl.textContent.trim() : "収支",
-			type: li.dataset.type || "EXPENSE",
+			title: categoryName,
+			type: itemType,
 			amount: Number(li.dataset.amount) || 0,
-			color: li.dataset.type === "INCOME" ? "#10b981" : "#ef4444"
+			color: resolvedColor
 		});
 	});
 
