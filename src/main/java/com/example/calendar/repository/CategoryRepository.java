@@ -11,4 +11,5 @@ public interface CategoryRepository extends JpaRepository<Category, Integer> {
 
 	// ユーザーIDからカテゴリー一覧を取得する
 	List<Category> findByUser_Id(String userId);
+	List<Category> findByUserId(String userId);
 }

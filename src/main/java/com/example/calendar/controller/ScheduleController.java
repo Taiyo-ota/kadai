@@ -1,6 +1,7 @@
 package com.example.calendar.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.calendar.entity.Calendar;
+import com.example.calendar.entity.Category;
 import com.example.calendar.form.CalendarForm;
+import com.example.calendar.repository.CategoryRepository;
 import com.example.calendar.service.CalendarService;
 
 import jakarta.servlet.http.HttpSession;
@@ -25,6 +28,7 @@ public class ScheduleController {
 
 	// 予定情報を操作するService
 	private final CalendarService calendarService;
+	private final CategoryRepository categoryRepository;
 
 	// 予定一覧を取得する
 	@GetMapping
@@ -51,22 +55,26 @@ public class ScheduleController {
 			Model model,
 			HttpSession session) {
 
-		// ログイン中のユーザーIDを確認する
 		String userId = (String) session.getAttribute("userId");
-
 		if (userId == null) {
 			return "redirect:/login";
 		}
 
-		// 入力フォームを用意する
-		CalendarForm form = new CalendarForm();
+		List<Category> list = categoryRepository.findByUserId(userId);
+		System.out.println("★セッションのuserId = " + userId);
+		System.out.println("★DBから取れた件数 = " + list.size());
+		for (Category c : list) {
+			System.out.println("  -> name=" + c.getName() + ", type=" + c.getType());
+		}
 
-		// カレンダーから日付が指定された場合は開始日・終了日の初期値に設定する
+		CalendarForm form = new CalendarForm();
 		if (date != null) {
 			form.setDate(date);
 			form.setEndDate(date);
 		}
 
+		// DBからログインユーザーのジャンル一覧を取得して渡す
+		model.addAttribute("genres", list);
 		model.addAttribute("scheduleForm", form);
 
 		return "schedule-form";
@@ -156,6 +164,8 @@ public class ScheduleController {
 		form.setGenre(calendar.getGenre());
 		form.setMemo(calendar.getMemo());
 
+		// DBからログインユーザーのジャンル一覧を取得して渡す
+		model.addAttribute("genres", categoryRepository.findByUserId(userId));
 		model.addAttribute("scheduleForm", form);
 
 		return "schedule-form";
