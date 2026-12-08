@@ -47,6 +47,31 @@
 			</section>
 
 			<section class="list-area">
+				<!-- 選択した日付の表示 -->
+				<div class="selected-date-header">
+
+					<div class="selected-date-info">
+						<span class="selected-date-label">選択中の日付</span>
+
+						<h3 id="selected-date-title">
+							日付を選択すると、その日の予定・収支を表示します
+						</h3>
+
+						<p>この日の予定・収支を表示しています</p>
+					</div>
+
+					<div class="selected-date-actions">
+						<a id="add-schedule-for-date" class="selected-date-add" href="/schedule/new"
+							style="display: none;">
+							<span>＋</span> この日に予定を追加
+						</a>
+
+						<button id="clear-date-filter" class="selected-date-clear" type="button" style="display: none;">
+							全件表示に戻す
+						</button>
+					</div>
+
+				</div>
 
 
 				<!-- 登録済みの予定 -->
