@@ -77,7 +77,8 @@
 				<!-- 登録済みの予定 -->
 				<h3>登録済みの予定</h3>
 				<ul id="schedule-list" class="item-list">
-					<li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}">
+					<li th:each="item : ${schedules}" class="schedule-item" th:data-date="${item.date}"
+						th:data-end-date="${item.endDate}">
 
 						<!-- 左側：日付・タイトル・メモ -->
 						<div class="item-info">
