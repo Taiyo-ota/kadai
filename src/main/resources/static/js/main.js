@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const today = new Date();
 	let currentYear = today.getFullYear();
 	let currentMonth = today.getMonth() + 1;
+	let currentFilterMode = "ALL";
 
 	// HTMLのリストからDB登録済みデータを取得
 	const items = extractItemsFromDOM();
@@ -14,35 +15,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	// 前月ボタン
 	const prevButton = document.getElementById("prev-month");
-
 	if (prevButton) {
 		prevButton.addEventListener("click", () => {
 			currentMonth--;
-
 			if (currentMonth < 1) {
 				currentMonth = 12;
 				currentYear--;
 			}
-
 			renderCalendar(currentYear, currentMonth, items);
 			calculateSummary(currentYear, currentMonth, items);
+			filterItems(currentFilterMode);
 		});
 	}
 
 	// 次月ボタン
 	const nextButton = document.getElementById("next-month");
-
 	if (nextButton) {
 		nextButton.addEventListener("click", () => {
 			currentMonth++;
-
 			if (currentMonth > 12) {
 				currentMonth = 1;
 				currentYear++;
 			}
-
 			renderCalendar(currentYear, currentMonth, items);
 			calculateSummary(currentYear, currentMonth, items);
+			filterItems(currentFilterMode);
 		});
 	}
 
@@ -50,32 +47,68 @@ document.addEventListener("DOMContentLoaded", () => {
 	const menuToggle = document.getElementById("menu-toggle");
 	const sideMenu = document.getElementById("side-menu");
 	const menuOverlay = document.getElementById("menu-overlay");
+	const menuClose = document.getElementById("menu-close");
 
 	if (menuToggle && sideMenu && menuOverlay) {
+		const closeMenu = () => {
+			sideMenu.classList.remove("open");
+			menuOverlay.classList.remove("open");
+		};
+
 		menuToggle.addEventListener("click", () => {
 			sideMenu.classList.toggle("open");
 			menuOverlay.classList.toggle("open");
 		});
 
-		// 背景の暗い部分をクリックしたら閉じる
-		menuOverlay.addEventListener("click", () => {
-			sideMenu.classList.remove("open");
-			menuOverlay.classList.remove("open");
-		});
+		menuOverlay.addEventListener("click", closeMenu);
+
+		if (menuClose) {
+			menuClose.addEventListener("click", closeMenu);
+		}
 	}
 
 	// ログアウト確認
 	const logoutForm = document.getElementById("logoutForm");
-
 	if (logoutForm) {
 		logoutForm.addEventListener("submit", (event) => {
-			const confirmed = confirm("ログアウトしますか？");
-
-			if (!confirmed) {
+			if (!confirm("ログアウトしますか？")) {
 				event.preventDefault();
 			}
 		});
 	}
+
+	// 表示モード切替（すべて・予定・収支）
+	function filterItems(mode) {
+		currentFilterMode = mode;
+
+		document.querySelectorAll(".tab-btn").forEach((btn) => {
+			btn.classList.remove("active");
+			if (btn.dataset.filter === mode) {
+				btn.classList.add("active");
+			}
+		});
+
+		document.querySelectorAll(".schedule-item").forEach((item) => {
+			item.style.display = (mode === "ALL" || mode === "SCHEDULE") ? "" : "none";
+		});
+
+		document.querySelectorAll(".finance-item").forEach((item) => {
+			item.style.display = (mode === "ALL" || mode === "FINANCE") ? "" : "none";
+		});
+
+		document.querySelectorAll(".calendar-badge").forEach((item) => {
+			const type = item.dataset.type;
+			if (mode === "ALL") {
+				item.style.display = "";
+			} else if (mode === "SCHEDULE") {
+				item.style.display = (type === "SCHEDULE") ? "" : "none";
+			} else if (mode === "FINANCE") {
+				item.style.display = (type === "INCOME" || type === "EXPENSE") ? "" : "none";
+			}
+		});
+	}
+
+	window.filterItems = filterItems;
 });
 
 /**
@@ -85,22 +118,24 @@ function extractItemsFromDOM() {
 	const data = [];
 
 	// 予定データを取得
-	document.querySelectorAll(".schedule-item").forEach(li => {
+	document.querySelectorAll(".schedule-item").forEach((li) => {
+		const strongEl = li.querySelector("strong");
 		data.push({
-			date: li.dataset.date,
-			title: li.querySelector("strong")?.textContent.trim() || "予定",
+			date: li.dataset.date || "",
+			title: strongEl ? strongEl.textContent.trim() : "予定",
 			type: "SCHEDULE",
 			amount: 0,
-			color: "#3b82f6"
+			color: li.dataset.color || "#3b82f6"
 		});
 	});
 
 	// 収支データを取得
-	document.querySelectorAll(".finance-item").forEach(li => {
+	document.querySelectorAll(".finance-item").forEach((li) => {
+		const strongEl = li.querySelector("strong");
 		data.push({
-			date: li.dataset.date,
-			title: li.querySelector("strong")?.textContent.trim() || "収支",
-			type: li.dataset.type,
+			date: li.dataset.date || "",
+			title: strongEl ? strongEl.textContent.trim() : "収支",
+			type: li.dataset.type || "EXPENSE",
 			amount: Number(li.dataset.amount) || 0,
 			color: li.dataset.type === "INCOME" ? "#10b981" : "#ef4444"
 		});
@@ -120,72 +155,51 @@ function renderCalendar(year, month, items) {
 		return;
 	}
 
-	headerTitle.textContent = `${year}年 ${month}月`;
+	headerTitle.textContent = year + "年 " + month + "月";
 	grid.innerHTML = "";
 
-	// 曜日ヘッダー
 	const daysOfWeek = ["日", "月", "火", "水", "木", "金", "土"];
-
 	daysOfWeek.forEach((day, index) => {
 		const div = document.createElement("div");
-
 		div.className = "calendar-day-header";
-
 		if (index === 0) {
 			div.classList.add("sun");
 		} else if (index === 6) {
 			div.classList.add("sat");
 		}
-
 		div.textContent = day;
 		grid.appendChild(div);
 	});
 
-	// 月初の曜日と月末日
 	const firstDay = new Date(year, month - 1, 1).getDay();
 	const lastDate = new Date(year, month, 0).getDate();
 
-	// 月初の空白セル
 	for (let i = 0; i < firstDay; i++) {
 		const emptyCell = document.createElement("div");
-
 		emptyCell.className = "calendar-cell empty";
 		grid.appendChild(emptyCell);
 	}
 
-	// 日付セル
+	const today = new Date();
+
 	for (let date = 1; date <= lastDate; date++) {
 		const cell = document.createElement("div");
-
 		cell.className = "calendar-cell";
 
-		// 日付を表示
 		const numSpan = document.createElement("span");
-
 		numSpan.className = "day-num";
-		numSpan.textContent = date;
+		numSpan.textContent = String(date);
 		cell.appendChild(numSpan);
 
-		// YYYY-MM-DD形式に変換
-		const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(date).padStart(2, "0")}`;
+		const dateStr = year + "-" + String(month).padStart(2, "0") + "-" + String(date).padStart(2, "0");
 
-		// 今日の日付を強調
-		const today = new Date();
-
-		if (
-			year === today.getFullYear() &&
-			month === today.getMonth() + 1 &&
-			date === today.getDate()
-		) {
+		if (year === today.getFullYear() && month === today.getMonth() + 1 && date === today.getDate()) {
 			cell.classList.add("today");
 		}
 
-		// その日の予定・収支を表示
-		const dayItems = items.filter(item => item.date === dateStr);
-
-		dayItems.forEach(item => {
+		const dayItems = items.filter((item) => item.date === dateStr);
+		dayItems.forEach((item) => {
 			const badge = document.createElement("span");
-
 			badge.className = "calendar-badge";
 			badge.dataset.type = item.type;
 			badge.style.backgroundColor = item.color;
@@ -193,10 +207,8 @@ function renderCalendar(year, month, items) {
 			if (item.type === "SCHEDULE") {
 				badge.textContent = item.title;
 			} else {
-				// 「収入」「支出」の文字を消して金額だけを表示
-				badge.textContent = `¥${item.amount.toLocaleString()}`;
+				badge.textContent = "¥" + item.amount.toLocaleString();
 			}
-
 			cell.appendChild(badge);
 		});
 
@@ -210,14 +222,12 @@ function renderCalendar(year, month, items) {
 function calculateSummary(year, month, items) {
 	let income = 0;
 	let expense = 0;
+	const prefix = year + "-" + String(month).padStart(2, "0");
 
-	const prefix = `${year}-${String(month).padStart(2, "0")}`;
-
-	items.forEach(item => {
+	items.forEach((item) => {
 		if (!item.date || !item.date.startsWith(prefix)) {
 			return;
 		}
-
 		if (item.type === "INCOME") {
 			income += item.amount;
 		} else if (item.type === "EXPENSE") {
@@ -231,11 +241,10 @@ function calculateSummary(year, month, items) {
 	const expenseEl = document.getElementById("total-expense");
 	const balanceEl = document.getElementById("total-balance");
 
-	if (incomeEl) incomeEl.textContent = `¥${income.toLocaleString()}`;
-	if (expenseEl) expenseEl.textContent = `¥${expense.toLocaleString()}`;
-	if (balanceEl) balanceEl.textContent = `¥${balance.toLocaleString()}`;
+	if (incomeEl) incomeEl.textContent = "¥" + income.toLocaleString();
+	if (expenseEl) expenseEl.textContent = "¥" + expense.toLocaleString();
+	if (balanceEl) balanceEl.textContent = "¥" + balance.toLocaleString();
 
-	// 円グラフを更新
 	updateChart(income, expense);
 }
 
@@ -279,7 +288,7 @@ function updateChart(income, expense) {
 					enabled: hasData,
 					callbacks: {
 						label: function(context) {
-							return `${context.label}: ¥${context.raw.toLocaleString()}`;
+							return context.label + ": ¥" + context.raw.toLocaleString();
 						}
 					}
 				}
@@ -287,47 +296,3 @@ function updateChart(income, expense) {
 		}
 	});
 }
-
-/**
- * 表示モード切替（すべて・予定・収支）
- */
-function filterItems(mode) {
-	// タブのアクティブ表示を切り替え
-	document.querySelectorAll(".tab-btn").forEach(btn => {
-		btn.classList.remove("active");
-
-		if (btn.dataset.filter === mode) {
-			btn.classList.add("active");
-		}
-	});
-
-	// 予定一覧を絞り込む
-	document.querySelectorAll(".schedule-item").forEach(item => {
-		item.style.display =
-			mode === "ALL" || mode === "SCHEDULE" ? "" : "none";
-	});
-
-	// 収支一覧を絞り込む
-	document.querySelectorAll(".finance-item").forEach(item => {
-		item.style.display =
-			mode === "ALL" || mode === "FINANCE" ? "" : "none";
-	});
-
-	// カレンダー内の表示も切り替える
-	document.querySelectorAll(".calendar-badge").forEach(item => {
-		const type = item.dataset.type;
-
-		if (mode === "ALL") {
-			item.style.display = "";
-		} else if (mode === "SCHEDULE") {
-			item.style.display =
-				type === "SCHEDULE" ? "" : "none";
-		} else if (mode === "FINANCE") {
-			item.style.display =
-				type === "INCOME" || type === "EXPENSE" ? "" : "none";
-		}
-	});
-}
-
-// HTMLのonclickから呼び出せるようにする
-window.filterItems = filterItems;
