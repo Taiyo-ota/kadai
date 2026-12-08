@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	let currentYear = today.getFullYear();
 	let currentMonth = today.getMonth() + 1;
 	let currentFilterMode = "ALL";
+	let selectedDateFilter = null; // 選択中の日付 (YYYY-MM-DD)
 
 	// HTMLのリストからDB登録済みデータを取得
 	const items = extractItemsFromDOM();
@@ -24,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			}
 			renderCalendar(currentYear, currentMonth, items);
 			calculateSummary(currentYear, currentMonth, items);
-			filterItems(currentFilterMode);
+			applyFilters();
 		});
 	}
 
@@ -39,7 +40,22 @@ document.addEventListener("DOMContentLoaded", () => {
 			}
 			renderCalendar(currentYear, currentMonth, items);
 			calculateSummary(currentYear, currentMonth, items);
-			filterItems(currentFilterMode);
+			applyFilters();
+		});
+	}
+
+	// 「全件表示に戻す」ボタン
+	const clearDateBtn = document.getElementById("clear-date-filter");
+	if (clearDateBtn) {
+		clearDateBtn.addEventListener("click", () => {
+			selectedDateFilter = null;
+			const titleEl = document.getElementById("selected-date-title");
+			if (titleEl) {
+				titleEl.textContent = "日付を選択すると、その日の予定・収支を表示します";
+			}
+			clearDateBtn.style.display = "none";
+			document.querySelectorAll(".calendar-cell.selected").forEach((c) => c.classList.remove("selected"));
+			applyFilters();
 		});
 	}
 
@@ -67,48 +83,73 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	}
 
-	// ログアウト確認
-	const logoutForm = document.getElementById("logoutForm");
-	if (logoutForm) {
-		logoutForm.addEventListener("submit", (event) => {
-			if (!confirm("ログアウトしますか？")) {
-				event.preventDefault();
-			}
-		});
-	}
-
-	// 表示モード切替（すべて・予定・収支）
-	function filterItems(mode) {
-		currentFilterMode = mode;
-
+	// タブ切替＋日付絞り込みを一括適用する関数
+	function applyFilters() {
 		document.querySelectorAll(".tab-btn").forEach((btn) => {
 			btn.classList.remove("active");
-			if (btn.dataset.filter === mode) {
+			if (btn.dataset.filter === currentFilterMode) {
 				btn.classList.add("active");
 			}
 		});
 
+		// 予定一覧の絞り込み
 		document.querySelectorAll(".schedule-item").forEach((item) => {
-			item.style.display = (mode === "ALL" || mode === "SCHEDULE") ? "" : "none";
+			const matchMode = (currentFilterMode === "ALL" || currentFilterMode === "SCHEDULE");
+			const matchDate = (!selectedDateFilter || item.dataset.date === selectedDateFilter);
+			item.style.display = (matchMode && matchDate) ? "" : "none";
 		});
 
+		// 収支一覧の絞り込み
 		document.querySelectorAll(".finance-item").forEach((item) => {
-			item.style.display = (mode === "ALL" || mode === "FINANCE") ? "" : "none";
+			const matchMode = (currentFilterMode === "ALL" || currentFilterMode === "FINANCE");
+			const matchDate = (!selectedDateFilter || item.dataset.date === selectedDateFilter);
+			item.style.display = (matchMode && matchDate) ? "" : "none";
 		});
 
+		// カレンダー内のバッジ絞り込み
 		document.querySelectorAll(".calendar-badge").forEach((item) => {
 			const type = item.dataset.type;
-			if (mode === "ALL") {
+			if (currentFilterMode === "ALL") {
 				item.style.display = "";
-			} else if (mode === "SCHEDULE") {
+			} else if (currentFilterMode === "SCHEDULE") {
 				item.style.display = (type === "SCHEDULE") ? "" : "none";
-			} else if (mode === "FINANCE") {
+			} else if (currentFilterMode === "FINANCE") {
 				item.style.display = (type === "INCOME" || type === "EXPENSE") ? "" : "none";
 			}
 		});
 	}
 
-	window.filterItems = filterItems;
+	// HTMLのonclick="filterItems(...)"から呼ばれる関数
+	window.filterItems = function(mode) {
+		currentFilterMode = mode;
+		applyFilters();
+	};
+
+	// 日付クリック時の処理を外部から呼べるように公開
+	window.handleDateClick = function(year, month, date, dateStr, cellElement) {
+		selectedDateFilter = dateStr;
+
+		// 選択セルの強調表示
+		document.querySelectorAll(".calendar-cell.selected").forEach((c) => c.classList.remove("selected"));
+		if (cellElement) {
+			cellElement.classList.add("selected");
+		}
+
+		// 下部の「選択中の日付」ヘッダーを更新
+		const titleEl = document.getElementById("selected-date-title");
+		if (titleEl) {
+			titleEl.textContent = year + "年" + month + "月" + date + "日";
+		}
+		if (clearDateBtn) {
+			clearDateBtn.style.display = "inline-block";
+		}
+
+		// 下部の予定・収支リストをその日だけに絞り込む
+		applyFilters();
+
+		// 「予定を追加 / 収支を追加」選択モーダルを開く
+		openDateModal(year, month, date, dateStr);
+	};
 });
 
 /**
@@ -117,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
 function extractItemsFromDOM() {
 	const data = [];
 
-	// 予定データを取得
 	document.querySelectorAll(".schedule-item").forEach((li) => {
 		const strongEl = li.querySelector("strong");
 		data.push({
@@ -125,11 +165,10 @@ function extractItemsFromDOM() {
 			title: strongEl ? strongEl.textContent.trim() : "予定",
 			type: "SCHEDULE",
 			amount: 0,
-			color: li.dataset.color || "#3b82f6"
+			color: "#3b82f6"
 		});
 	});
 
-	// 収支データを取得
 	document.querySelectorAll(".finance-item").forEach((li) => {
 		const strongEl = li.querySelector("strong");
 		data.push({
@@ -185,6 +224,7 @@ function renderCalendar(year, month, items) {
 	for (let date = 1; date <= lastDate; date++) {
 		const cell = document.createElement("div");
 		cell.className = "calendar-cell";
+		cell.style.cursor = "pointer";
 
 		const numSpan = document.createElement("span");
 		numSpan.className = "day-num";
@@ -212,8 +252,43 @@ function renderCalendar(year, month, items) {
 			cell.appendChild(badge);
 		});
 
+		// 日付セルクリック時のイベント
+		cell.addEventListener("click", () => {
+			if (window.handleDateClick) {
+				window.handleDateClick(year, month, date, dateStr, cell);
+			}
+		});
+
 		grid.appendChild(cell);
 	}
+}
+
+/**
+ * 日付クリック時に「予定 or 収支」選択モーダルを開く
+ */
+function openDateModal(year, month, date, dateStr) {
+	const modal = document.getElementById("dateActionModal");
+	const dateLabel = document.getElementById("modalSelectedDate");
+	const scheduleBtn = document.getElementById("modalAddScheduleBtn");
+	const financeBtn = document.getElementById("modalAddFinanceBtn");
+	const closeBtn = document.getElementById("closeDateModalBtn");
+
+	if (!modal) return;
+
+	dateLabel.textContent = year + "年" + month + "月" + date + "日";
+	scheduleBtn.href = "/schedule/new?date=" + dateStr;
+	financeBtn.href = "/income-expense/new?date=" + dateStr;
+
+	modal.style.display = "flex";
+
+	closeBtn.onclick = () => {
+		modal.style.display = "none";
+	};
+	modal.onclick = (e) => {
+		if (e.target === modal) {
+			modal.style.display = "none";
+		}
+	};
 }
 
 /**

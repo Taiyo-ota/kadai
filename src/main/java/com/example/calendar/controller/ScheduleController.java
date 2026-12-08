@@ -1,8 +1,5 @@
 package com.example.calendar.controller;
 
-import java.time.LocalDate;
-
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,7 +7,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.calendar.entity.Calendar;
 import com.example.calendar.form.CalendarForm;
@@ -45,30 +41,26 @@ public class ScheduleController {
 		return "schedule/list";
 	}
 
-	// 新規登録画面を表示する
-	@GetMapping("/new")
-	public String newSchedule(
-			@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate date,
-			Model model,
-			HttpSession session) {
+	// 新規登録画面を表示する（日付パラメータがあれば初期セットする）
+		@GetMapping("/new")
+		public String newSchedule(
+				@org.springframework.web.bind.annotation.RequestParam(required = false) java.time.LocalDate date,
+				Model model,
+				HttpSession session) {
 
-		// ログイン中のユーザーIDを確認する
-		String userId = (String) session.getAttribute("userId");
+			String userId = (String) session.getAttribute("userId");
+			if (userId == null) {
+				return "redirect:/login";
+			}
 
-		if (userId == null) {
-			return "redirect:/login";
+			CalendarForm form = new CalendarForm();
+			if (date != null) {
+				form.setDate(date); // クリックした日付を自動セット！
+			}
+
+			model.addAttribute("scheduleForm", form);
+			return "schedule-form";
 		}
-
-		// 入力フォームを用意する
-		CalendarForm form = new CalendarForm();
-
-		// カレンダーから日付が指定された場合は初期値に設定する
-		form.setDate(date);
-
-		model.addAttribute("scheduleForm", form);
-
-		return "schedule-form";
-	}
 
 	// 予定を登録・更新する
 	@PostMapping("/save")
