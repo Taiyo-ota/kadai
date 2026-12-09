@@ -10,8 +10,7 @@
 	</title>
 
 	<link rel="stylesheet" th:href="@{/css/app.css}">
-
-	
+	<link rel="stylesheet" th:href="@{/css/income-expense-form.css}">
 </head>
 
 <body>
@@ -42,6 +41,7 @@
 				<!-- 編集時に収支IDを送信する -->
 				<input type="hidden" th:field="*{id}">
 
+				<!-- 1段目左：区分 -->
 				<div class="form-group">
 					<label for="type">
 						区分 <span class="required">必須</span>
@@ -56,6 +56,27 @@
 					<span class="error-message" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
 				</div>
 
+				<!-- 1段目右：項目 -->
+				<div class="form-group">
+					<label for="category">
+						項目 <span class="required">必須</span>
+						<span id="categoryColorPreview"
+							style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-left: 6px; vertical-align: middle;"></span>
+					</label>
+
+					<select id="category" th:field="*{category}" th:data-selected="${incomeExpenseForm.category}"
+						required>
+						<option value="">選択してください</option>
+						<option th:each="cat : ${categories}" th:if="${cat.type == 'INCOME' or cat.type == 'EXPENSE'}"
+							th:value="${cat.name}" th:text="${cat.name}" th:data-type="${cat.type}"
+							th:data-color="${cat.color}">
+						</option>
+					</select>
+
+					<span class="error-message" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+				</div>
+
+				<!-- 2段目左：金額 -->
 				<div class="form-group">
 					<label for="amount">
 						金額（円） <span class="required">必須</span>
@@ -67,6 +88,7 @@
 					<span class="error-message" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></span>
 				</div>
 
+				<!-- 2段目右：日付 -->
 				<div class="form-group">
 					<label for="date">
 						日付 <span class="required">必須</span>
@@ -77,30 +99,14 @@
 					<span class="error-message" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></span>
 				</div>
 
-				<div class="form-group">
-					<label for="category">
-						項目 <span class="required">必須</span>
-					</label>
-
-					<select id="category" th:field="*{category}" required>
-						<option value="">選択してください</option>
-						<option value="アルバイト代">アルバイト代</option>
-						<option value="食費">食費</option>
-						<option value="交通費">交通費</option>
-						<option value="学用品">学用品</option>
-						<option value="娯楽費">娯楽費</option>
-						<option value="その他">その他</option>
-					</select>
-
-					<span class="error-message" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
-				</div>
-
+				<!-- 3段目（全幅）：メモ -->
 				<div class="form-group full-width">
 					<label for="memo">メモ</label>
 
 					<textarea id="memo" th:field="*{memo}" maxlength="500" placeholder="例：飲食店での昼食代"></textarea>
 				</div>
 
+				<!-- 4段目（全幅）：ボタン -->
 				<div class="form-actions">
 					<button type="submit" th:text="${incomeExpenseForm.id == null ? '収支を登録する' : '変更を保存する'}">
 						収支を登録する

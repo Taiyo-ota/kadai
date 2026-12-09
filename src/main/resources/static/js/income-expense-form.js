@@ -57,4 +57,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	});
 
+});document.addEventListener("DOMContentLoaded", () => {
+	const typeSelect = document.getElementById("type");
+	const categorySelect = document.getElementById("category");
+	const colorPreview = document.getElementById("categoryColorPreview");
+
+	if (!typeSelect || !categorySelect) return;
+
+	// 初期描画時に全optionを退避（最初の「選択してください」以外）
+	const allOptions = Array.from(categorySelect.querySelectorAll("option")).slice(1);
+	const initialSelected = categorySelect.dataset.selected || categorySelect.value;
+
+	function filterCategoryOptions(keepValue) {
+		const selectedType = typeSelect.value;
+		const currentVal = keepValue || categorySelect.value;
+
+		// 一旦選択肢をリセット
+		categorySelect.innerHTML = '<option value="">選択してください</option>';
+
+		allOptions.forEach((opt) => {
+			if (!selectedType || opt.dataset.type === selectedType) {
+				const cloned = opt.cloneNode(true);
+				if (cloned.value === currentVal) {
+					cloned.selected = true;
+				}
+				categorySelect.appendChild(cloned);
+			}
+		});
+
+		updateColorDot();
+	}
+
+	function updateColorDot() {
+		if (!colorPreview) return;
+		const selectedOpt = categorySelect.options[categorySelect.selectedIndex];
+		const color = selectedOpt ? selectedOpt.dataset.color : "";
+		colorPreview.style.backgroundColor = color || "transparent";
+	}
+
+	typeSelect.addEventListener("change", () => {
+		filterCategoryOptions("");
+	});
+
+	categorySelect.addEventListener("change", updateColorDot);
+
+	// 初期表示時の反映
+	filterCategoryOptions(initialSelected);
 });
