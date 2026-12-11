@@ -550,3 +550,113 @@ body {
     display: inline-block;
     flex-shrink: 0;
 }
+
+/* プレビュー枠（通常時） */
+.selection-preview {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.preview-type-badge {
+    background: #e2e8f0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+}
+
+.preview-hint {
+    margin-left: auto;
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+/* ダークモード */
+html.dark-mode body {
+    background: #121214 !important;
+    color: #f4f4f5;
+}
+
+html.dark-mode .step-header,
+html.dark-mode .settings-container,
+html.dark-mode .modal-card {
+    background-color: #1c1c1f;
+    border-color: #2e2e32;
+    color: #f4f4f5;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+html.dark-mode .settings-title,
+html.dark-mode .modal-title,
+html.dark-mode .section-label,
+html.dark-mode .step-item.completed .step-label,
+html.dark-mode .step-item.active .step-label {
+	color: #fafafa;
+}
+
+html.dark-mode .settings-subtitle,
+html.dark-mode .modal-desc,
+html.dark-mode .step-label,
+html.dark-mode .step-arrow,
+html.dark-mode .history-empty,
+html.dark-mode .preview-hint {
+    color: #a1a1aa;
+}
+
+html.dark-mode .chip-label,
+html.dark-mode .chip-add,
+html.dark-mode .color-add-btn,
+html.dark-mode .btn-back {
+    background-color: #27272a;
+    border-color: #3f3f46;
+    color: #e4e4e7;
+}
+
+html.dark-mode .chip-radio:checked + .chip-label {
+    background-color: #3b82f6;
+    border-color: #3b82f6;
+    color: #ffffff;
+}
+
+html.dark-mode .btn-link-pair {
+    background-color: #1e293b;
+    border-color: #3b82f6;
+    color: #60a5fa;
+}
+
+html.dark-mode .btn-link-pair:hover {
+    background-color: #26354d;
+}
+
+html.dark-mode .selection-preview,
+html.dark-mode .history-list,
+html.dark-mode .history-item,
+html.dark-mode .confirm-list,
+html.dark-mode .confirm-item,
+html.dark-mode .terms-box,
+html.dark-mode #newViewInput {
+    background-color: #121214;
+    border-color: #2e2e32;
+    color: #f4f4f5;
+}
+
+html.dark-mode .history-item *,
+html.dark-mode .confirm-item * {
+    color: #f4f4f5;
+}
+
+html.dark-mode .preview-type-badge,
+html.dark-mode .history-type,
+html.dark-mode .history-badge,
+html.dark-mode .history-count {
+    background-color: #27272a;
+    border-color: #3f3f46;
+    color: #e4e4e7;
+}

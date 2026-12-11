@@ -5,6 +5,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>ジャンル、色の設定</title>
+	<script th:src="@{/js/theme.js}"></script>
 	<link rel="stylesheet" th:href="@{/css/initial-settings.css}">
 </head>
 
@@ -102,12 +103,13 @@
 						<input type="color" id="customColorInput" value="#EC4899" style="display: none;">
 					</label>
 				</div>
-				
-				<div id="selectionPreview" style="margin-top: 12px; padding: 10px 14px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: #334155;">
-					<span id="previewColorDot" style="width: 14px; height: 14px; border-radius: 50%; background-color: #3B82F6; display: inline-block;"></span>
-					<span id="previewTypeLabel" style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem;">予定</span>
+
+				<div id="selectionPreview" class="selection-preview">
+					<span id="previewColorDot"
+						style="width: 14px; height: 14px; border-radius: 50%; background-color: #3B82F6; display: inline-block;"></span>
+					<span id="previewTypeLabel" class="preview-type-badge">予定</span>
 					<span id="previewViewName">学校</span>
-					<span style="margin-left: auto; color: #64748b; font-size: 0.8rem;">この組み合わせで追加</span>
+					<span class="preview-hint">この組み合わせで追加</span>
 				</div>
 				<!-- 選んだジャンルと色を紐づけるボタン -->
 				<button type="button" id="linkPairBtn" class="btn-link-pair">
@@ -138,7 +140,14 @@
 
 			<!-- 戻る・登録完了ボタン -->
 			<div class="action-buttons">
-				<a th:href="@{/signup}" class="btn-action btn-back">‹ 戻る</a>
+				<!-- 新規登録の途中から来た場合は /signup へ戻る -->
+				<a th:if="${session.initialSettingsUserId != null}" th:href="@{/signup}" class="btn-action btn-back">‹
+					戻る</a>
+
+				<!-- ログイン後に設定画面から開いた場合は /main へ戻る -->
+				<a th:if="${session.initialSettingsUserId == null}" th:href="@{/main}" class="btn-action btn-back">‹
+					戻る</a>
+
 				<button type="button" id="openConfirmBtn" class="btn-action btn-submit">登録完了</button>
 			</div>
 		</form>

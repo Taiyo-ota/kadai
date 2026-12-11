@@ -45,6 +45,63 @@ header h1,
 	color: #1e293b;
 }
 
+.header-right {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+/* テーマ切替トグルスイッチ */
+.theme-switch {
+	position: relative;
+	display: inline-block;
+	width: 52px;
+	height: 28px;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.theme-switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.theme-slider {
+	position: absolute;
+	inset: 0;
+	background-color: #cbd5e1;
+	border-radius: 34px;
+	transition: background-color 0.25s;
+}
+
+.theme-slider::before {
+	content: "☀️";
+	position: absolute;
+	height: 22px;
+	width: 22px;
+	left: 3px;
+	bottom: 3px;
+	background-color: #ffffff;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	transition: transform 0.25s;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.theme-switch input:checked + .theme-slider {
+	background-color: #3b82f6;
+}
+
+.theme-switch input:checked + .theme-slider::before {
+	content: "🌙";
+	transform: translateX(24px);
+	background-color: #121214;
+}
+
 /* ハンバーガーボタン（PCでは隠す） */
 .hamburger-btn {
 	display: none;
@@ -536,6 +593,183 @@ header h1,
 }
 
 /* ==============================
+   選択した日付の表示・日付範囲の指定
+============================== */
+.selected-date-header {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+	margin-bottom: 24px;
+	background-color: #f4f7ff;
+	border: 1px solid #dce5ff;
+	border-radius: 12px;
+}
+
+.selected-date-info {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.selected-date-label {
+	font-size: 12px;
+	font-weight: bold;
+	color: #4169e1;
+}
+
+.selected-date-info h3 {
+	margin: 0;
+	font-size: 20px;
+	color: #26334d;
+}
+
+.selected-date-info p {
+	margin: 0;
+	font-size: 13px;
+	color: #667085;
+}
+
+/* 開始日・終了日 */
+.date-range-inputs {
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.date-range-group {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.date-range-group label {
+	font-size: 13px;
+	font-weight: bold;
+	color: #475467;
+}
+
+.date-range-group input {
+	padding: 9px 10px;
+	border: 1px solid #cbd5e1;
+	border-radius: 7px;
+	background: white;
+	font-size: 14px;
+	max-width: 100%;
+}
+
+.date-range-separator {
+	padding-bottom: 9px;
+	color: #64748b;
+}
+
+/* ボタン */
+.selected-date-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.selected-date-add {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 10px 16px;
+	background-color: #4169e1;
+	color: white;
+	font-size: 14px;
+	font-weight: bold;
+	text-decoration: none;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.selected-date-add:hover {
+	background-color: #3154bd;
+}
+
+.selected-date-clear {
+	padding: 10px 16px;
+	background-color: white;
+	color: #475467;
+	font-size: 14px;
+	font-weight: bold;
+	border: 1px solid #d0d5dd;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.selected-date-clear:hover {
+	background-color: #f2f4f7;
+}
+
+/* 選択中の日付 */
+.calendar-cell.selected {
+	outline: 2px solid #4169e1;
+	outline-offset: -2px;
+	background-color: #eef3ff;
+}
+
+/* ログアウトボタン */
+.logout-form {
+	width: 100%;
+	margin: 0;
+}
+
+.logout-btn {
+	width: 100%;
+	padding: 12px 16px;
+	background: #fff1f2;
+	color: #dc2626;
+	border: 1px solid #fecaca;
+	border-radius: 10px;
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
+	transition: background-color .2s, color .2s;
+}
+
+.logout-btn:hover {
+	background: #dc2626;
+	color: #fff;
+}
+
+.logout-btn:active {
+	transform: scale(.98);
+}
+
+/* 設定ボタン */
+.settings-btn {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 12px 16px;
+	background: #f3f4f6;
+	color: #374151;
+	border: 1px solid #d1d5db;
+	border-radius: 10px;
+	font: inherit;
+	font-weight: bold;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color .2s, color .2s;
+}
+
+.settings-btn:hover {
+	background: #374151;
+	color: #fff;
+}
+
+.settings-btn:active {
+	transform: scale(.98);
+}
+
+/* ==============================
    スマートフォン対応
    768px以下
 ============================== */
@@ -638,13 +872,14 @@ header h1,
 		flex-shrink: 0;
 	}
 
-	/* 右パネルをドロワーに変更 */
+	/* 右パネルをドロワーに変更（全幅で開く） */
 	.side-panel {
 		position: fixed;
 		top: 0;
-		right: -310px;
-		width: min(290px, 85vw);
-		max-width: 85vw;
+		right: -100%;
+		width: 100%;
+		max-width: 100%;
+		box-sizing: border-box;
 		height: 100vh;
 		height: 100dvh;
 		background-color: #f8fafc;
@@ -761,250 +996,88 @@ header h1,
 }
 
 /* ==============================
-   選択した日付の表示
+   ダークモード配色（黒みを強めた簡易版）
 ============================== */
-.selected-date-header {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	padding: 20px;
-	margin-bottom: 24px;
-	background-color: #f4f7ff;
-	border: 1px solid #dce5ff;
-	border-radius: 12px;
+html.dark-mode body,
+html.dark-mode .calendar-cell,
+html.dark-mode .item-list li,
+html.dark-mode .side-panel,
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+	background-color: #121214;
+	color: #f4f4f5;
+	border-color: #2e2e32;
 }
 
-.selected-date-info {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
+html.dark-mode header,
+html.dark-mode .app-header,
+html.dark-mode .calendar-area,
+html.dark-mode .list-area,
+html.dark-mode .input-area,
+html.dark-mode .chart-section,
+html.dark-mode .tab-btn,
+html.dark-mode .settings-btn,
+html.dark-mode .selected-date-clear,
+html.dark-mode .calendar-header button {
+	background-color: #1c1c1f;
+	color: #f4f4f5;
+	border-color: #2e2e32;
 }
 
-.selected-date-label {
-	font-size: 12px;
-	font-weight: bold;
-	color: #4169e1;
+html.dark-mode .tab-btn.active {
+	background-color: #3b82f6;
+	border-color: #3b82f6;
+	color: #ffffff;
 }
 
-.selected-date-info h3 {
-	margin: 0;
-	font-size: 20px;
-	color: #26334d;
+html.dark-mode .app-title,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode .item-title {
+	color: #fafafa;
 }
 
-.selected-date-info p {
-	margin: 0;
-	font-size: 13px;
-	color: #667085;
+html.dark-mode .hamburger-btn span {
+	background-color: #fafafa;
 }
 
-.selected-date-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
+html.dark-mode .menu-close-btn {
+	color: #fafafa;
 }
 
-.selected-date-add {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	padding: 10px 16px;
-	background-color: #4169e1;
-	color: white;
-	font-size: 14px;
-	font-weight: bold;
-	text-decoration: none;
-	border-radius: 8px;
-	transition: background-color 0.2s;
+html.dark-mode .calendar-cell.empty,
+html.dark-mode .selected-date-header {
+	background-color: #161618;
+	border-color: #2e2e32;
 }
 
-.selected-date-add:hover {
-	background-color: #3154bd;
+html.dark-mode .calendar-cell:not(.empty):hover,
+html.dark-mode .calendar-cell.today,
+html.dark-mode .calendar-cell.selected {
+	background-color: #1e293b;
 }
 
-.selected-date-clear {
-	padding: 10px 16px;
-	background-color: white;
-	color: #475467;
-	font-size: 14px;
-	font-weight: bold;
-	border: 1px solid #d0d5dd;
-	border-radius: 8px;
-	cursor: pointer;
+html.dark-mode .item-time,
+html.dark-mode .btn-edit {
+	background-color: #2e2e32;
+	color: #e4e4e7;
 }
 
-.selected-date-clear:hover {
-	background-color: #f2f4f7;
+html.dark-mode .logout-btn {
+	background-color: #261619;
+	border-color: #7f1d1d;
+	color: #fca5a5;
 }
 
-/* 選択中の日付 */
-.calendar-cell.selected {
-	outline: 2px solid #4169e1;
-	outline-offset: -2px;
-	background-color: #eef3ff;
+/* 収支バランス（濁らない左ライン仕様） */
+html.dark-mode .income-text,
+html.dark-mode .expense-text,
+html.dark-mode .balance-text {
+	background-color: #121214;
+	border: 1px solid #2e2e32;
+	border-left-width: 4px;
 }
-
-/* ==============================
-   日付範囲の指定
-============================== */
-.selected-date-header {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	padding: 20px;
-	margin-bottom: 24px;
-	background-color: #f4f7ff;
-	border: 1px solid #dce5ff;
-	border-radius: 12px;
-}
-
-.selected-date-info {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.selected-date-label {
-	font-size: 12px;
-	font-weight: bold;
-	color: #4169e1;
-}
-
-.selected-date-info h3 {
-	margin: 0;
-	font-size: 20px;
-	color: #26334d;
-}
-
-.selected-date-info p {
-	margin: 0;
-	font-size: 13px;
-	color: #667085;
-}
-
-/* 開始日・終了日 */
-.date-range-inputs {
-	display: flex;
-	align-items: end;
-	flex-wrap: wrap;
-	gap: 12px;
-}
-
-.date-range-group {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-}
-
-.date-range-group label {
-	font-size: 13px;
-	font-weight: bold;
-	color: #475467;
-}
-
-.date-range-group input {
-	padding: 9px 10px;
-	border: 1px solid #cbd5e1;
-	border-radius: 7px;
-	background: white;
-	font-size: 14px;
-	max-width: 100%;
-}
-
-.date-range-separator {
-	padding-bottom: 9px;
-	color: #64748b;
-}
-
-/* ボタン */
-.selected-date-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-}
-
-.selected-date-add {
-	padding: 10px 16px;
-	background-color: #4169e1;
-	color: white;
-	font-size: 14px;
-	font-weight: bold;
-	border: none;
-	border-radius: 8px;
-	cursor: pointer;
-}
-
-.selected-date-add:hover {
-	background-color: #3154bd;
-}
-
-.selected-date-clear {
-	padding: 10px 16px;
-	background-color: white;
-	color: #475467;
-	font-size: 14px;
-	font-weight: bold;
-	border: 1px solid #d0d5dd;
-	border-radius: 8px;
-	cursor: pointer;
-}
-
-.selected-date-clear:hover {
-	background-color: #f2f4f7;
-}
-
-/* ログアウトボタン */
-.logout-form {
-	width: 100%;
-	margin: 0;
-}
-
-.logout-btn {
-	width: 100%;
-	padding: 12px 16px;
-	background: #fff1f2;
-	color: #dc2626;
-	border: 1px solid #fecaca;
-	border-radius: 10px;
-	font: inherit;
-	font-weight: bold;
-	cursor: pointer;
-	transition: background-color .2s, color .2s;
-}
-
-.logout-btn:hover {
-	background: #dc2626;
-	color: #fff;
-}
-
-.logout-btn:active {
-	transform: scale(.98);
-}
-
-/* 設定ボタン */
-.settings-btn {
-	display: block;
-	width: 100%;
-	box-sizing: border-box;
-	padding: 12px 16px;
-	background: #f3f4f6;
-	color: #374151;
-	border: 1px solid #d1d5db;
-	border-radius: 10px;
-	font: inherit;
-	font-weight: bold;
-	text-align: center;
-	text-decoration: none;
-	cursor: pointer;
-	transition: background-color .2s, color .2s;
-}
-
-.settings-btn:hover {
-	background: #374151;
-	color: #fff;
-}
-
-.settings-btn:active {
-	transform: scale(.98);
-}
+html.dark-mode .income-text { border-left-color: #34d399; color: #34d399; }
+html.dark-mode .expense-text { border-left-color: #f87171; color: #f87171; }
+html.dark-mode .balance-text { border-left-color: #60a5fa; color: #60a5fa; }
