@@ -42,9 +42,13 @@ public class LoginController {
 			return "login";
 		}
 
-		// ログイン情報をセッションに保存する
+		// ログイン成功時
 		session.setAttribute("userId", user.getId());
 		session.setAttribute("userName", user.getName());
+
+		// 初期設定用のセッション情報を削除
+		session.removeAttribute("initialSettingsUserId");
+		session.removeAttribute("initialSettingsEmail");
 
 		// ログイン成功後はメイン画面へ移動する
 		return "redirect:/main";
