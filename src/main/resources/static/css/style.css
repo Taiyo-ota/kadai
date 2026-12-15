@@ -1030,11 +1030,13 @@ html.dark-mode .tab-btn.active {
 	border-color: #3b82f6;
 	color: #ffffff;
 }
-
 html.dark-mode .app-title,
 html.dark-mode h2,
 html.dark-mode h3,
-html.dark-mode .item-title {
+html.dark-mode .item-title,
+html.dark-mode .item-date,
+html.dark-mode .item-memo,
+html.dark-mode .item-tag {
 	color: #fafafa;
 }
 
