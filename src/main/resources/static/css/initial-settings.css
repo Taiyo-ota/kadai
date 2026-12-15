@@ -271,6 +271,8 @@ body {
 }
 
 .color-add-btn {
+	position: relative;
+	overflow: hidden;
 	width: 28px;
 	height: 28px;
 	border-radius: 50%;
@@ -284,6 +286,17 @@ body {
 	justify-content: center;
 	cursor: pointer;
 	transition: all 0.15s ease;
+}
+
+.color-add-btn input[type="color"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	border: none;
+	padding: 0;
 }
 
 .color-add-btn:hover {
