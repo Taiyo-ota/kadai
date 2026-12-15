@@ -1032,6 +1032,7 @@ html.dark-mode .tab-btn.active {
 	border-color: #3b82f6;
 	color: #ffffff;
 }
+
 html.dark-mode .app-title,
 html.dark-mode h2,
 html.dark-mode h3,
@@ -1096,4 +1097,33 @@ html.dark-mode .expense-text {
 html.dark-mode .balance-text {
 	border-left-color: #60a5fa;
 	color: #60a5fa;
+}
+
+/* ダークモード時のカレンダー曜日（平日：月〜金） */
+html.dark-mode .calendar-day-header {
+	color: #d4d4d8;
+}
+
+/* ダークモード時の日曜日（明るめの赤） */
+html.dark-mode .calendar-day-header.sun {
+	color: #f87171;
+}
+
+/* ダークモード時の土曜日（明るめの水色） */
+html.dark-mode .calendar-day-header.sat {
+	color: #60a5fa;
+}
+
+/* ダークモード時の日付選択エリアの文字色 */
+html.dark-mode .selected-date-label {
+	color: #60a5fa;
+}
+
+html.dark-mode .selected-date-info h3 {
+	color: #fafafa;
+}
+
+html.dark-mode .selected-date-info p,
+html.dark-mode .date-range-group label {
+	color: #a1a1aa;
 }
